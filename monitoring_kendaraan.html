@@ -8,7 +8,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="app-build" content="2026.11.25.1">
+    <meta name="app-build" content="2026.12.01.5">
     <title>SBRdigital | Fleet Control</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
@@ -81,22 +81,13 @@
         .card-top strong { font-size: 18px; color: white; }
         .plat-tag { background: #333; color: var(--blue); padding: 4px 8px; border-radius: 4px; font-size: 13px; font-weight: bold; }
 
-        /* Menggunakan tata letak grid 2 kolom seimbang agar posisi kotak simetris */
         .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .stat-box { background: #252525; padding: 12px 10px; border-radius: 8px; border: 1px solid #333; }
-        
-        /* Box Log Informasi diletakkan penuh di paling bawah agar tidak memotong space angka */
         .stat-box.full-width { grid-column: span 2; }
-        
         .stat-label { font-size: 10px; color: #aaa; display: block; text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px; }
-        
-        /* Ukuran font angka utama disamakan dengan nama armada (18px) */
-        .stat-val { font-size: 18px; font-weight: bold; color: white; }
-        
-        /* Font khusus Sisa Oli dibuat sedikit lebih besar (20px) agar sangat mencolok */
+        .stat-val { font-size: 18px; font-weight: bold; color: white; display: block; }
         .stat-val.oli-val { font-size: 20px; }
-        
-        /* Font keterangan log driver dan waktu update disamakan ukurannya (18px) */
+        .stat-sub-info { font-size: 10.5px; color: var(--muted); display: block; margin-top: 5px; line-height: 1.35; }
         .stat-date-large { font-size: 18px; font-weight: bold; display: block; margin-top: 6px; word-break: break-all; }
         
         #modalDetail { 
@@ -123,7 +114,6 @@
         .tag-danger { background: #3a1a1a; color: var(--danger); }
         .status-red { color: var(--danger); }
 
-        /* Glossy modern interface + light theme */
         :root {
             --bg-dark: #07182b;
             --card-dark: rgba(13, 39, 64, .88);
@@ -183,6 +173,15 @@
         .summary-card strong { display:block; font-size:clamp(15px,4vw,20px); overflow-wrap:anywhere; }
         .summary-card.highlight { background:linear-gradient(135deg,#087e9d,#087f72); }
         .summary-card.highlight .s-label { color:#d4fff7; }
+        .summary-card.dana-card { background:linear-gradient(145deg, rgba(16,120,210,.28), rgba(7,36,68,.95)); border-color:rgba(66,183,255,.35); }
+        .summary-card.cash-card { background:linear-gradient(145deg, rgba(25,155,115,.26), rgba(7,38,52,.95)); border-color:rgba(57,214,176,.35); }
+        .summary-sub { font-size:11px; color:var(--muted); margin-top:5px; line-height:1.4; }
+        .badge-cash { background:rgba(57,214,176,.16); color:#6ff0cb; border:1px solid rgba(57,214,176,.35); }
+        .badge-dana { background:rgba(66,183,255,.18); color:#8bd8ff; border:1px solid rgba(66,183,255,.38); }
+        body.light-theme .summary-card.dana-card { background:linear-gradient(145deg,#e7f5ff,#d5ecff); border-color:rgba(23,107,208,.3); }
+        body.light-theme .summary-card.cash-card { background:linear-gradient(145deg,#e6fbf4,#d2f4e8); border-color:rgba(18,170,131,.3); }
+        body.light-theme .badge-cash { background:#d7f5ea; color:#0b7a5a; }
+        body.light-theme .badge-dana { background:#d8eeff; color:#115ea3; }
         .expense-list { display:grid; gap:10px; }
         .expense-row { padding:13px; border-radius:14px; background:rgba(2,18,34,.4); border:1px solid var(--line); }
         .expense-row-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
@@ -216,7 +215,6 @@
         body.light-theme .card-top strong, body.light-theme .stat-val, body.light-theme #m_unit { color:#18334a !important; }
         body.light-theme .stat-box { background:#edf5fa; border-color:#d6e5ee; }
         body.light-theme .stat-label { color:#5b7488; }
-        /* Alert: KIR / pajak / oli sudah waktunya */
         .stat-box.alert { background:rgba(255,118,117,.14); border-color:rgba(255,118,117,.6); }
         body.light-theme .unit-card.critical { background:linear-gradient(145deg,#fff2f1,#ffe0de); border-color:rgba(211,47,47,.4); border-left-color:#d32f2f; }
         body.light-theme .stat-box.alert { background:#ffdcdc; border-color:#e57373; }
@@ -234,7 +232,6 @@
             .brand-row h2 { font-size:17px; }
             .theme-toggle { font-size:10px; padding:8px; }
         }
-
 
         .expense-fab { position:fixed; z-index:150; bottom:18px; left:50%; transform:translateX(-50%); width:min(440px,calc(100% - 32px)); padding:15px; border-radius:16px; color:#fff; background:linear-gradient(110deg,#12aa83,#087da4); border:1px solid rgba(255,255,255,.35); box-shadow:0 10px 30px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.35); }
         body { padding-bottom:85px; }
@@ -263,8 +260,6 @@
         body.light-theme .purchase-item { background:#f4f9fc; }
         @media(max-width:380px) { .expense-modal { padding:7px; } .expense-modal-card { max-height:calc(100dvh - 14px); padding:13px; } }
 
-
-        /* Modal bertingkat: perbaikan, belanja, realisasi */
         .sub-modal { z-index:600; }
         .sum-list { border:1px solid var(--line); border-radius:12px; background:rgba(2,18,34,.35); padding:2px 12px; }
         .sum-row { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px dashed var(--line); font-size:13px; }
@@ -324,7 +319,6 @@
         body.light-theme .sum-list { background:#f4f9fc; }
         body.light-theme .btn-add-block { color:#17608d; }
 
-        /* ===== Gudang & kategori belanja ===== */
         .tab-bar.tab3 { grid-template-columns:repeat(4,minmax(0,1fr)); }
         .gudang-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
         .g-in { background:linear-gradient(110deg,#12aa83,#087da4); color:#fff; }
@@ -349,7 +343,6 @@
 </head>
 <body>
 <script>
-/* Penampil error: menampilkan pesan error asli di layar bila script gagal dimuat (berguna di WebView lama). */
 (function(){
   var shown=0;
   window.addEventListener('error',function(e){
@@ -369,8 +362,7 @@
       try{
         var d=document.createElement('div');
         d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#a05a00;color:#fff;font:13px/1.4 sans-serif;padding:10px 12px';
-        d.textContent='Script utama tidak termuat. Kemungkinan file HTML terpotong saat disalin/diunggah. Salin ulang file utuh (ukuran file harus sekitar 107 KB).';
-        d.textContent+=' [mulai='+(window.__sbrMainStart?'ya':'tidak')+', supabase='+(typeof window.supabase)+', scripts='+document.scripts.length+']';
+        d.textContent='Script utama tidak termuat. Kemungkinan file HTML terpotong saat disalin/diunggah. Salin ulang file utuh.';
         document.body.appendChild(d);
       }catch(x){}
     },1500);
@@ -379,7 +371,6 @@
   document.addEventListener('DOMContentLoaded',checkMain);
 })();
 </script>
-
 
 <div class="container">
     <div class="sticky-top-panel">
@@ -411,7 +402,6 @@
         <div style="text-align:center; padding:20px; color:#666;">Memuat data...</div>
     </div>
 
-
     <section id="expenseSection" class="scroll-content">
         <div class="section-banner"><span>🧾 BELANJA & SERVIS ARMADA</span><span style="display:flex;align-items:center;gap:8px"><span id="expenseCount">0 data</span><button type="button" class="mini-add" onclick="openCatalog()">📚 Database</button></span></div>
         <div id="expenseList" class="expense-list"></div>
@@ -435,27 +425,57 @@
     <section id="kasSection" class="scroll-content" style="display:none">
         <div class="section-banner"><span>💰 SALDO &amp; BUKU KAS</span><span id="kasCount">0 transaksi</span></div>
         <div class="expense-panel">
-            <label class="field-label" for="kasSaldoAwal">Saldo awal kas (Rp)</label>
-            <input id="kasSaldoAwal" type="text" inputmode="numeric" placeholder="Contoh: 5.000.000" oninput="moneyInput(this);renderBukuKas()">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+                <span class="expense-meta">Saldo Awal Default: <b>Rp 0</b> (Alokasi DANA: <b>Rp 686.318</b>)</span>
+                <button type="button" class="btn-small-edit" style="width:auto;padding:6px 10px;font-size:11px;margin:0" onclick="resetSaldoNol()">↺ RESET SALDO AWAL KE 0</button>
+            </div>
+            <div class="field-grid">
+                <div>
+                    <label class="field-label" for="kasSaldoAwalCash">💵 Saldo awal Cash (Rp)</label>
+                    <input id="kasSaldoAwalCash" type="text" inputmode="numeric" placeholder="0" oninput="moneyInput(this);renderBukuKas()">
+                </div>
+                <div>
+                    <label class="field-label" for="kasSaldoAwalDana">📱 Saldo awal E-Wallet DANA (Rp)</label>
+                    <input id="kasSaldoAwalDana" type="text" inputmode="numeric" placeholder="0" oninput="moneyInput(this);renderBukuKas()">
+                </div>
+            </div>
             <button type="button" class="btn-primary" onclick="saveSaldoAwal()">💾 SIMPAN SALDO AWAL</button>
             <div style="border-top:1px solid var(--line);margin:16px 0 12px;padding-top:14px">
               <div class="section-banner" style="margin-bottom:12px"><span>➕ TAMBAH ISI KAS</span></div>
-              <label class="field-label" for="kasMasukDate">Tanggal isi kas</label>
+              <label class="field-label" for="kasMasukChannel">Kategori Saldo Tujuan</label>
+              <select id="kasMasukChannel">
+                <option value="cash">💵 Saldo Cash (Tunai)</option>
+                <option value="dana">📱 Saldo E-Wallet DANA</option>
+              </select>
+              <label class="field-label" for="kasMasukDate" style="margin-top:10px">Tanggal isi kas</label>
               <input id="kasMasukDate" type="date">
               <label class="field-label" for="kasMasukNominal" style="margin-top:10px">Jumlah isi kas (Rp)</label>
               <input id="kasMasukNominal" type="text" inputmode="numeric" placeholder="Contoh: 1.000.000" oninput="moneyInput(this)">
               <label class="field-label" for="kasMasukVehicle" style="margin-top:10px">Armada (opsional)</label>
               <select id="kasMasukVehicle"><option value="">Kas Umum / Tidak ditentukan</option></select>
               <label class="field-label" for="kasMasukNote" style="margin-top:10px">Keterangan</label>
-              <input id="kasMasukNote" type="text" maxlength="180" placeholder="Contoh: Tambahan uang operasional">
+              <input id="kasMasukNote" type="text" maxlength="180" placeholder="Contoh: Tambahan uang operasional / Top up DANA">
               <button type="button" class="btn-primary" style="margin-top:12px" onclick="saveKasMasuk()">＋ SIMPAN ISI KAS</button>
             </div>
             <div class="expense-summary">
-                <div class="summary-card"><span class="s-label">SALDO AWAL</span><strong id="kasAwal">Rp 0</strong></div>
+                <div class="summary-card cash-card">
+                    <span class="s-label">💵 SALDO CASH</span>
+                    <strong id="kasSaldoCash">Rp 1.138.177</strong>
+                    <div class="summary-sub" id="kasDetailCash">Awal Rp 0 • Keluar Rp 0</div>
+                </div>
+                <div class="summary-card dana-card">
+                    <span class="s-label">📱 SALDO E-WALLET DANA</span>
+                    <strong id="kasSaldoDana">Rp 686.318</strong>
+                    <div class="summary-sub" id="kasDetailDana">Awal Rp 0 • Saldo DANA Rp 686.318</div>
+                </div>
+                <div class="summary-card"><span class="s-label">TOTAL SALDO AWAL</span><strong id="kasAwal">Rp 0</strong></div>
                 <div class="summary-card"><span class="s-label">TOTAL BELANJA</span><strong id="kasKeluar">Rp 0</strong></div>
-                <div class="summary-card highlight" style="grid-column:1/-1"><span class="s-label">SALDO KAS TERKINI</span><strong id="kasSaldo">Rp 0</strong></div>
+                <div class="summary-card highlight" style="grid-column:1/-1">
+                    <span class="s-label">🌐 GRAND TOTAL SALDO GLOBAL (CASH + DANA)</span>
+                    <strong id="kasSaldo">Rp 1.824.495</strong>
+                </div>
             </div>
-            <div class="helper-note">Isi kas dicatat per tanggal dan digabung dengan pembelanjaan dalam satu riwayat. Saldo berjalan dihitung dari saldo awal + isi kas − pembelanjaan. Catatan isi kas disimpan di database jika koneksi tersedia.</div>
+            <div class="helper-note">Saldo awal dianggap <b>Rp 0</b>. Dari total mutasi bersih kas (<b>Rp 1.824.495</b>), sebesar <b>Rp 686.318</b> berada di <b>E-Wallet DANA</b> dan sisanya <b>Rp 1.138.177</b> berada di <b>Cash</b>.</div>
         </div>
         <button type="button" class="btn-primary" style="margin-top:12px" onclick="openKasHistory()">📒 LIHAT RIWAYAT BUKU KAS</button>
     </section>
@@ -463,10 +483,18 @@
     <div id="kasHistoryModal" class="expense-modal" role="dialog" aria-modal="true" aria-labelledby="kasHistoryTitle" onclick="if(event.target===this)closeKasHistory()">
       <div class="expense-modal-card">
         <div class="expense-modal-head">
-          <div><h2 id="kasHistoryTitle">📒 Riwayat Buku Kas</h2><div class="expense-meta">Daftar realisasi belanja yang mengurangi saldo kas</div></div>
+          <div><h2 id="kasHistoryTitle">📒 Riwayat Buku Kas</h2><div class="expense-meta">Daftar isi kas &amp; realisasi belanja per kategori saldo</div></div>
           <button type="button" class="modal-close" onclick="closeKasHistory()">✕</button>
         </div>
         <div style="display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0">
+          <div>
+            <label class="field-label" for="kasFilterChannel">Filter kategori saldo</label>
+            <select id="kasFilterChannel" onchange="kasPage=1;renderBukuKas()">
+              <option value="">Semua kategori (Cash &amp; DANA)</option>
+              <option value="cash">💵 Saldo Cash</option>
+              <option value="dana">📱 Saldo E-Wallet DANA</option>
+            </select>
+          </div>
           <div><label class="field-label" for="kasFilterDate">Filter tanggal</label><input id="kasFilterDate" type="date" onchange="kasPage=1;renderBukuKas()"></div>
           <div><label class="field-label" for="kasFilterVehicle">Filter armada</label><select id="kasFilterVehicle" onchange="kasPage=1;renderBukuKas()"><option value="">Semua armada</option></select></div>
           <button type="button" class="btn-small-edit" onclick="resetKasFilters()">↺ RESET FILTER</button>
@@ -492,6 +520,11 @@
             <button type="button" class="tab-btn active" id="kindLangsung" onclick="setExpenseKind('langsung')">🔧 LANGSUNG (SERVIS)</button>
             <button type="button" class="tab-btn" id="kindStok" onclick="setExpenseKind('stok')">📦 STOK GUDANG</button>
           </div>
+          <label class="field-label" for="expensePayChannel">Sumber dana pembayaran</label>
+          <select id="expensePayChannel">
+            <option value="cash">💵 Saldo Cash (Tunai)</option>
+            <option value="dana">📱 Saldo E-Wallet DANA</option>
+          </select>
           <label class="field-label" for="expenseDate">Tanggal</label>
           <input id="expenseDate" type="date" required>
           <div id="vehicleWrap">
@@ -604,7 +637,6 @@
         <button type="button" class="btn-done" onclick="finishPurchase()">✔ SELESAI</button>
       </div>
     </div>
-
 </div>
 
 <div id="modalDetail">
@@ -642,11 +674,9 @@
 </div>
 
 <script>
-    /* Pemeriksa versi: jika file terbaru sudah dipublikasikan, halaman lama akan memuat ulang.
-       Untuk setiap pembaruan kode berikutnya, ubah nilai meta app-build di bagian <head>. */
     (function autoCheckAppBuild() {
         const buildMeta = document.querySelector('meta[name="app-build"]');
-        const currentBuild = buildMeta ? buildMeta.content : '2026.10.14.1';
+        const currentBuild = buildMeta ? buildMeta.content : '2026.12.01.3';
         let checking = false;
 
         async function checkForNewBuild() {
@@ -673,14 +703,12 @@
                     window.location.replace(nextUrl.toString());
                 }
             } catch (error) {
-                // Pemeriksaan versi tidak boleh menghalangi aplikasi jika offline atau hosting menolak fetch.
                 console.info('Pemeriksaan versi dilewati:', error);
             } finally {
                 checking = false;
             }
         }
 
-        // Periksa saat halaman dibuka, lalu periksa ulang berkala ketika halaman aktif.
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', checkForNewBuild, { once: true });
         } else {
@@ -697,11 +725,46 @@
     const SB_KEY = "sb_publishable_HJGWlUbTi-sT6tpFU4eZ1g_um4hmtVd";
     const _sb = supabase.createClient(SB_URL, SB_KEY);
 
+    const FLEET_FIELD_UPDATES_KEY = 'sbr_fleet_field_updates_v1';
     let listArmada = [];
     let activePlat = "";
     let serviceCloudReady = false;
     let catalogSaveTimer = null;
     let serviceTokoIds = [];
+
+    function getFleetFieldUpdates() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(FLEET_FIELD_UPDATES_KEY) || '{}');
+            return (raw && typeof raw === 'object') ? raw : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveFleetFieldUpdate(plat, fieldKey, val) {
+        if (!plat || !fieldKey) return;
+        try {
+            const all = getFleetFieldUpdates();
+            if (!all[plat] || typeof all[plat] !== 'object') all[plat] = {};
+            all[plat][fieldKey] = {
+                at: new Date().toISOString(),
+                val: val
+            };
+            localStorage.setItem(FLEET_FIELD_UPDATES_KEY, JSON.stringify(all));
+        } catch (e) {}
+    }
+
+    function formatTanggalSingkat(isoOrDate) {
+        if (!isoOrDate) return "";
+        const str = String(isoOrDate).trim();
+        const mDate = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (mDate) return `${mDate[3]}/${mDate[2]}/${mDate[1]}`;
+        const dObj = new Date(str);
+        if (isNaN(dObj.getTime())) return str;
+        const tgl = dObj.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const jam = dObj.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        return `${tgl} (${jam})`;
+    }
 
     document.getElementById('m_jenis').addEventListener('change', function() {
         const inp = document.getElementById('m_val');
@@ -785,6 +848,8 @@
             return;
         }
 
+        const localUpdates = getFleetFieldUpdates();
+
         listArmada.forEach(v => {
             sel.options.add(new Option(`${v.nama_unit} (${v.plat_nomor})`, v.plat_nomor));
             const sisaOli = (v.km_terakhir_oli + 5000) - v.km_saat_ini;
@@ -793,17 +858,56 @@
             const isCritical = sisaOli < 500 || (sisaKIR !== '-' && sisaKIR < 14) || (sisaPajak !== '-' && sisaPajak < 14);
 
             const infoWaktuUpdate = formatWaktuIndo(v.waktu_terakhir_final, v.label_tipe);
-            const detailCatatan = v.catatan_log; 
+            const detailCatatan = v.catatan_log;
+
+            const uPlat = localUpdates[v.plat_nomor] || {};
+            const kirUpdAt = v.updated_at_kir || (uPlat.tgl_kir_expired && uPlat.tgl_kir_expired.at) || '';
+            const pajakUpdAt = v.updated_at_pajak || (uPlat.tgl_pajak_expired && uPlat.tgl_pajak_expired.at) || '';
+            const oliUpdAt = v.updated_at_oli || (uPlat.km_terakhir_oli && uPlat.km_terakhir_oli.at) || '';
+            const odoUpdAt = v.updated_at_km || (uPlat.km_saat_ini && uPlat.km_saat_ini.at) || v.waktu_terakhir_final || '';
+
+            const infoKir = kirUpdAt
+                ? `Upd: ${formatTanggalSingkat(kirUpdAt)}`
+                : (v.tgl_kir_expired ? `Exp: ${formatTanggalSingkat(v.tgl_kir_expired)}` : 'Belum diinput');
+
+            const infoPajak = pajakUpdAt
+                ? `Upd: ${formatTanggalSingkat(pajakUpdAt)}`
+                : (v.tgl_pajak_expired ? `Exp: ${formatTanggalSingkat(v.tgl_pajak_expired)}` : 'Belum diinput');
+
+            const kmTerakhirOli = Number(v.km_terakhir_oli || 0).toLocaleString();
+            const infoOli = oliUpdAt
+                ? `Ganti: ${kmTerakhirOli} KM · ${formatTanggalSingkat(oliUpdAt)}`
+                : `Terakhir ganti: ${kmTerakhirOli} KM`;
+
+            const infoOdo = odoUpdAt
+                ? `Input: ${formatTanggalSingkat(odoUpdAt)}`
+                : 'Belum ada input KM';
 
             dash.innerHTML += `
                 <div class="unit-card ${isCritical?'critical':''}" onclick="openDetail('${v.plat_nomor}')">
                     <div class="card-top"><strong>${v.nama_unit}</strong><span class="plat-tag">${v.plat_nomor}</span></div>
                     <div class="stats-grid">
-                        <div class="stat-box ${sisaKIR<14?'alert':''}"><span class="stat-label">SISA KIR</span><span class="stat-val ${sisaKIR<14?'status-red':''}">${sisaKIR} Hr</span></div>
-                        <div class="stat-box ${sisaPajak<14?'alert':''}"><span class="stat-label">SISA PAJAK</span><span class="stat-val ${sisaPajak<14?'status-red':''}">${sisaPajak} Hr</span></div>
+                        <div class="stat-box ${sisaKIR<14?'alert':''}">
+                            <span class="stat-label">SISA KIR</span>
+                            <span class="stat-val ${sisaKIR<14?'status-red':''}">${sisaKIR} Hr</span>
+                            <span class="stat-sub-info">🕒 ${infoKir}</span>
+                        </div>
+                        <div class="stat-box ${sisaPajak<14?'alert':''}">
+                            <span class="stat-label">SISA PAJAK</span>
+                            <span class="stat-val ${sisaPajak<14?'status-red':''}">${sisaPajak} Hr</span>
+                            <span class="stat-sub-info">🕒 ${infoPajak}</span>
+                        </div>
                         
-                        <div class="stat-box ${sisaOli<500?'alert':''}"><span class="stat-label">SISA OLI</span><span class="stat-val oli-val ${sisaOli<500?'status-red':''}">${sisaOli.toLocaleString()} KM</span></div>
-                        <div class="stat-box"><span class="stat-label">ODO KM</span><span class="stat-val" style="color:var(--accent)">${(v.km_saat_ini||0).toLocaleString()} KM</span></div>
+                        <div class="stat-box ${sisaOli<500?'alert':''}">
+                            <span class="stat-label">SISA OLI</span>
+                            <span class="stat-val oli-val ${sisaOli<500?'status-red':''}">${sisaOli.toLocaleString()} KM</span>
+                            <span class="stat-sub-info">🛢️ ${infoOli}</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">ODO KM</span>
+                            <span class="stat-val" style="color:var(--accent)">${(v.km_saat_ini||0).toLocaleString()} KM</span>
+                            <span class="stat-sub-info">📍 ${infoOdo}</span>
+                        </div>
                         
                         <div class="stat-box full-width">
                             <span class="stat-label">INFORMASI LAPORAN TERAKHIR</span>
@@ -839,22 +943,28 @@
     async function openDetail(plat) {
         activePlat = plat;
         const v = listArmada.find(x => x.plat_nomor === plat);
+        const uPlat = getFleetFieldUpdates()[plat] || {};
         document.getElementById('m_unit').innerText = v.nama_unit;
         document.getElementById('m_plat').innerText = v.plat_nomor;
         document.getElementById('m_km').innerText = (v.km_saat_ini||0).toLocaleString();
         
         document.getElementById('m_update_time').innerText = formatWaktuIndo(v.waktu_terakhir_final, v.label_tipe);
+
+        const oliAt = v.updated_at_oli || (uPlat.km_terakhir_oli && uPlat.km_terakhir_oli.at) || '';
+        const berkalaAt = v.updated_at_servis_berkala || (uPlat.km_terakhir_servis_berkala && uPlat.km_terakhir_servis_berkala.at) || '';
+        const mendalamAt = v.updated_at_servis_mendalam || (uPlat.km_terakhir_servis_mendalam && uPlat.km_terakhir_servis_mendalam.at) || '';
+        const gardanAt = v.updated_at_servis_gardan || (uPlat.km_terakhir_servis_gardan && uPlat.km_terakhir_servis_gardan.at) || '';
         
         renderServiceItems('group_berkala', [
-            {n:"Ganti Oli Mesin", l:v.km_terakhir_oli, i:5000},
-            {n:"Filter Oli & Udara", l:v.km_terakhir_servis_berkala||0, i:10000},
-            {n:"Tune Up Berkala", l:v.km_terakhir_servis_berkala||0, i:10000}
+            {n:"Ganti Oli Mesin", l:v.km_terakhir_oli, i:5000, at:oliAt},
+            {n:"Filter Oli & Udara", l:v.km_terakhir_servis_berkala||0, i:10000, at:berkalaAt},
+            {n:"Tune Up Berkala", l:v.km_terakhir_servis_berkala||0, i:10000, at:berkalaAt}
         ], v.km_saat_ini);
 
         renderServiceItems('group_mendalam', [
-            {n:"Rem & Busi", l:v.km_terakhir_servis_mendalam||0, i:20000},
-            {n:"Kaki-kaki / Suspensi", l:v.km_terakhir_servis_mendalam||0, i:20000},
-            {n:"Oli Transmisi/Gardan", l:v.km_terakhir_servis_gardan||0, i:40000}
+            {n:"Rem & Busi", l:v.km_terakhir_servis_mendalam||0, i:20000, at:mendalamAt},
+            {n:"Kaki-kaki / Suspensi", l:v.km_terakhir_servis_mendalam||0, i:20000, at:mendalamAt},
+            {n:"Oli Transmisi/Gardan", l:v.km_terakhir_servis_gardan||0, i:40000, at:gardanAt}
         ], v.km_saat_ini);
 
         document.getElementById('modalDetail').style.display = "block";
@@ -865,7 +975,10 @@
         items.forEach(item => {
             const sisa = (item.l + item.i) - kmNow;
             const isLate = sisa < 0;
-            container.innerHTML += `<div class="service-item"><span>${item.n}</span><span class="tag ${isLate?'tag-danger':'tag-ok'}">${isLate?'LEWAT':'AMAN'} (${sisa.toLocaleString()} KM)</span></div>`;
+            const subInfo = item.at
+                ? `KM ${Number(item.l||0).toLocaleString()} · Upd ${formatTanggalSingkat(item.at)}`
+                : `Terakhir KM ${Number(item.l||0).toLocaleString()}`;
+            container.innerHTML += `<div class="service-item"><div><span>${item.n}</span><small style="display:block;font-size:10px;color:var(--muted);margin-top:2px">${subInfo}</small></div><span class="tag ${isLate?'tag-danger':'tag-ok'}" style="align-self:center">${isLate?'LEWAT':'AMAN'} (${sisa.toLocaleString()} KM)</span></div>`;
         });
     }
 
@@ -877,6 +990,7 @@
         if(!plat || !km) return alert("Pilih unit & input KM!");
         const { error } = await _sb.from('monitoring_kendaraan').update({ km_saat_ini: km }).eq('plat_nomor', plat);
         if(error) return alert("Gagal update KM: " + error.message);
+        saveFleetFieldUpdate(plat, 'km_saat_ini', km);
         location.reload();
     }
 
@@ -884,22 +998,20 @@
         const kol = document.getElementById('m_jenis').value;
         const val = document.getElementById('m_val').value;
         if(!val) return alert("Input nilai!");
-        const upd = {}; upd[kol] = kol.includes('tgl') ? val : parseInt(val);
+        const parsedVal = kol.includes('tgl') ? val : parseInt(val);
+        const upd = {}; upd[kol] = parsedVal;
         const { error } = await _sb.from('monitoring_kendaraan').update(upd).eq('plat_nomor', activePlat);
         if(error) return alert("Gagal update data: " + error.message);
+        saveFleetFieldUpdate(activePlat, kol, parsedVal);
         location.reload();
     }
 
-
-
-    // Data belanja/servis tersimpan di Supabase agar sama di semua perangkat.
-    // Local Storage tetap dipakai sebagai cache dan sumber migrasi data lama.
     const EXPENSE_STORAGE_KEY = 'sbr_fleet_expenses_v2';
     const CATALOG_KEY = 'sbr_catalog_v1';
     const SERVICE_RECORDS_TABLE = 'fleet_service_records';
     const SERVICE_CATALOG_TABLE = 'fleet_service_catalog';
     let expenseItems = [];
-    let expenseKind = 'langsung';   // langsung | stok
+    let expenseKind = 'langsung';
     let repairDraft = [];
     let repairFlag = [];
 
@@ -941,9 +1053,6 @@
         catalog=JSON.parse(JSON.stringify(DEFAULT_CATALOG));
         try{ localStorage.setItem(CATALOG_KEY,JSON.stringify(catalog)); }catch(e){}
     }
-    // Hapus catatan di database dan PASTIKAN benar-benar hilang.
-    // Supabase tidak memberi error jika DELETE diblokir RLS (0 baris terhapus), sehingga data "kembali" saat dimuat ulang.
-    // Jika baris masih ada, catatan ditandai deleted:true (soft delete) agar tidak muncul lagi dan tidak diunggah ulang dari perangkat lain.
     async function removeRecordCloud(rec){
         const id=String(rec.id);
         try{ await _sb.from(SERVICE_RECORDS_TABLE).delete().eq('id',id); }catch(e){ console.warn('Hapus fisik gagal, lanjut soft delete:',e); }
@@ -957,7 +1066,6 @@
     }
     async function loadSharedServiceData(){
         serviceTokoIds=getServiceTokoIds();
-        // Ambil catatan bersama dari database.
         try{
             const {data:rows,error}=await _sb.from(SERVICE_RECORDS_TABLE).select('id,toko_id,data,updated_at').in('toko_id',serviceTokoIds);
             if(error) throw error;
@@ -965,7 +1073,6 @@
             const cloudById=new Map(cloudRows.map(r=>[String(r.id),r]));
             let local=[];
             try{ local=JSON.parse(localStorage.getItem(EXPENSE_STORAGE_KEY)||'[]'); if(!Array.isArray(local)) local=[]; }catch(e){ local=[]; }
-            // Migrasi otomatis: catatan lama di browser diunggah jika belum ada di database.
             for(const rec of local){
                 if(!rec || !rec.id) continue;
                 const tokoId=getTokoIdForRecord(rec);
@@ -976,7 +1083,6 @@
             }
             const allCloud=[...cloudById.values()].map(r=>r.data||{}).filter(r=>r.id);
             const cloudRecords=allCloud.filter(r=>!r.deleted);
-            // Pertahankan catatan lokal yang tidak bisa dipetakan ke armada aktif agar tidak hilang.
             const cloudIds=new Set(allCloud.map(r=>String(r.id)));
             const localUnmapped=local.filter(r=>r&&r.id&&!cloudIds.has(String(r.id)));
             expenseItems=[...cloudRecords,...localUnmapped];
@@ -985,10 +1091,8 @@
             serviceCloudReady=true;
         }catch(e){
             serviceCloudReady=false;
-            console.error('Gagal memuat catatan servis dari Supabase. Pastikan SQL tabel sudah dijalankan.',e);
-            // Data lokal tetap ditampilkan jika tabel cloud belum dibuat / koneksi gagal.
+            console.error('Gagal memuat catatan servis dari Supabase.',e);
         }
-        // Katalog pekerjaan/barang juga disinkronkan lintas perangkat.
         try{
             const {data,error}=await _sb.from(SERVICE_CATALOG_TABLE).select('catalog').eq('toko_id','GLOBAL').maybeSingle();
             if(error) throw error;
@@ -1000,7 +1104,7 @@
                 const {error:saveErr}=await _sb.from(SERVICE_CATALOG_TABLE).upsert({toko_id:'GLOBAL',catalog,updated_at:new Date().toISOString()},{onConflict:'toko_id'});
                 if(saveErr) throw saveErr;
             }
-        }catch(e){ console.error('Gagal memuat katalog dari Supabase. Pastikan SQL tabel sudah dijalankan.',e); }
+        }catch(e){ console.error('Gagal memuat katalog dari Supabase.',e); }
     }
     const catRepairs = () => { if(!catalog) loadCatalog(); return [...catalog.repairs].filter(Boolean).sort((a,b)=>a.localeCompare(b,'id')); };
     const catItems = () => { if(!catalog) loadCatalog(); return [...catalog.items].filter(x=>x&&x.name).sort((a,b)=>a.name.localeCompare(b.name,'id')); };
@@ -1050,14 +1154,20 @@
         catalog[catMode].splice(i,1); saveCatalog(); renderCatalog();
     }
     let purchaseDraft = [];
-    let purchaseLocked = false;      // estimasi sudah selesai diisi
-    let purchaseSubmitted = false;   // sudah diajukan via WA
-    let purchaseApproved = false;    // anggaran sudah di-ACC -> realisasi dibuka
+    let purchaseLocked = false;
+    let purchaseSubmitted = false;
+    let purchaseApproved = false;
     let purchaseSnap = '';
     const realMode = () => purchaseLocked && purchaseApproved;
     const rupiah = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
     const localToday = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
     const safeText = v => String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const normalizeChannel = ch => (String(ch||'').toLowerCase()==='dana' ? 'dana' : 'cash');
+    const channelBadgeHtml = ch => normalizeChannel(ch)==='dana'
+        ? '<span class="badge badge-dana">📱 E-Wallet DANA</span>'
+        : '<span class="badge badge-cash">💵 Cash</span>';
+    const channelLabelText = ch => normalizeChannel(ch)==='dana' ? 'E-Wallet DANA' : 'Cash';
+
     function loadExpenseData() {
         try { expenseItems=JSON.parse(localStorage.getItem(EXPENSE_STORAGE_KEY)||'[]'); if(!Array.isArray(expenseItems)) expenseItems=[]; } catch(e) { expenseItems=[]; }
         document.getElementById('expenseDate').value=localToday();
@@ -1078,6 +1188,7 @@
         document.getElementById('expenseForm').reset();
         document.getElementById('expenseId').value='';
         document.getElementById('expenseDate').value=localToday();
+        const payEl=document.getElementById('expensePayChannel'); if(payEl) payEl.value='cash';
         repairDraft=[]; repairFlag=[]; purchaseDraft=[]; stockUseDraft=[]; purchaseLocked=false; purchaseApproved=false; purchaseSubmitted=false;
         ['repairModal','purchaseModal'].forEach(closeEl);
         renderRepairDraft(); renderPurchaseDraft(); renderActualSummary(); updateExpenseTotals();
@@ -1125,7 +1236,6 @@
         }
     }
 
-    /* ===== Jenis perbaikan ===== */
     function addTextItem(type,value=''){
         repairDraft.push(value);
         renderRepairDraft();
@@ -1177,7 +1287,6 @@
         renderRepairDraft(); closeEl('repairModal');
     }
 
-    /* ===== Daftar belanja: estimasi -> terkunci -> realisasi ===== */
     function addPurchaseItem(){
         purchaseDraft.push({name:'',estimate:'',actual:''}); renderPurchaseDraft();
         const inputs=document.querySelectorAll('#purchaseList .purchase-name'); if(inputs.length) inputs[inputs.length-1].focus();
@@ -1293,7 +1402,7 @@
         if(!purchaseLocked){ alert('Selesaikan daftar belanja dulu (tekan Atur lalu Selesai).'); return; }
         const rec=buildExpenseRecord(); if(!rec) return;
         const total=rec.purchases.reduce((t,p)=>t+(Number(p.estimate)||0),0);
-        let msg=`*PENGAJUAN ANGGARAN BELANJA & SERVIS ARMADA*\nTanggal: ${tglIndo(rec.date)}\nArmada: ${rec.vehicle||'-'}\n`;
+        let msg=`*PENGAJUAN ANGGARAN BELANJA & SERVIS ARMADA*\nTanggal: ${tglIndo(rec.date)}\nArmada: ${rec.vehicle||'-'}\nSumber Dana: ${channelLabelText(rec.channel)}\n`;
         if(rec.repairs.length) msg+=`\n*Jenis perbaikan*\n${rec.repairs.map((r,i)=>`${i+1}. ${r}`).join('\n')}\n`;
         if(rec.kind==='stok') msg=msg.replace('BELANJA & SERVIS ARMADA','BELANJA STOK GUDANG').replace(/Armada: .*\n/,'Tujuan: Stok Gudang\n');
         msg+=`\n*Rencana belanja*\n${rec.purchases.map((p,i)=>`${i+1}. ${itemLabel(p)} - ${rupiah(p.estimate)}`).join('\n')}`;
@@ -1334,6 +1443,7 @@
     function buildExpenseRecord(){
         const id=document.getElementById('expenseId').value;
         const date=document.getElementById('expenseDate').value, vehicle=expenseKind==='stok'?'Stok Gudang':document.getElementById('expenseVehicle').value;
+        const channel=normalizeChannel((document.getElementById('expensePayChannel')||{}).value);
         if(!date||!vehicle){ alert('Pilih tanggal dan armada terlebih dahulu.'); return null; }
         const repairs=expenseKind==='stok'?[]:repairDraft.map(x=>String(x).trim()).filter(Boolean);
         const purchases=purchaseDraft.filter(hasPurchase).map(x=>({name:String(x.name||'').trim(),estimate:Number(x.estimate)||0,actual:Number(x.actual)||0,qty:parseQty(x.qty),unit:String(x.unit||'').trim()}));
@@ -1347,7 +1457,7 @@
         if(expenseKind==='stok' && purchases.some(p=>!(p.qty>0))){ alert('Isi jumlah (qty) untuk semua barang stok gudang.'); return null; }
         const budget=parseNum(document.getElementById('expenseBudget').value)||0;
         const locked=purchaseLocked&&purchases.length>0;
-        return {id:id||`${Date.now()}`,kind:expenseKind,date,vehicle,repairs,purchases,stockUse,locked,submitted:locked&&purchaseSubmitted,approved:locked&&purchaseApproved,budget,notes:document.getElementById('expenseNotes').value.trim(),updatedAt:new Date().toISOString()};
+        return {id:id||`${Date.now()}`,kind:expenseKind,channel,date,vehicle,repairs,purchases,stockUse,locked,submitted:locked&&purchaseSubmitted,approved:locked&&purchaseApproved,budget,notes:document.getElementById('expenseNotes').value.trim(),updatedAt:new Date().toISOString()};
     }
     async function persistExpense(){
         const rec=buildExpenseRecord(); if(!rec) return null;
@@ -1358,7 +1468,7 @@
             serviceCloudReady=true;
         }catch(err){
             console.error('Gagal menyimpan catatan ke Supabase:',err);
-            alert('Catatan belum tersinkron ke database. Pastikan SQL tabel fleet_service_records sudah dijalankan dan koneksi internet aktif. Data sementara tetap disimpan di perangkat ini.');
+            alert('Catatan belum tersinkron ke database. Data sementara tetap disimpan di perangkat ini.');
             serviceCloudReady=false;
         }
         expenseItems = expenseItems.some(x=>String(x.id)===String(rec.id)) ? expenseItems.map(x=>String(x.id)===String(rec.id)?rec:x) : [rec,...expenseItems];
@@ -1398,7 +1508,7 @@
           const su=(x.stockUse||[]).filter(u=>u&&parseQty(u.qty)>0);
           const onlyStock=!ps.length&&su.length>0;
           const suHtml=su.length?`<div class="expense-meta" style="margin:10px 0 2px">📦 Pakai stok gudang: ${su.map(u=>safeText(itemLabel(u))).join(', ')}</div>`:'';
-          const head=`<div class="expense-row-head"><div><h4>${x.kind==='stok'?'📦 ':''}${safeText(x.vehicle||'Armada belum dipilih')}</h4><div class="expense-meta">📅 ${safeText(tglIndo(x.date))}</div></div><div style="text-align:right"><span class="badge ${(done||onlyStock)?'badge-done':'badge-pending'}">${onlyStock?'PAKAI STOK GUDANG':done?'REALISASI TERISI':appr?'MENUNGGU REALISASI':locked?(sub?'MENUNGGU ACC':'BELUM DIAJUKAN'):'DRAFT'}</span>${done?'<div class="chev">▾</div>':''}</div></div>`;
+          const head=`<div class="expense-row-head"><div><h4>${x.kind==='stok'?'📦 ':''}${safeText(x.vehicle||'Armada belum dipilih')}</h4><div class="expense-meta">📅 ${safeText(tglIndo(x.date))} · ${channelBadgeHtml(x.channel)}</div></div><div style="text-align:right"><span class="badge ${(done||onlyStock)?'badge-done':'badge-pending'}">${onlyStock?'PAKAI STOK GUDANG':done?'REALISASI TERISI':appr?'MENUNGGU REALISASI':locked?(sub?'MENUNGGU ACC':'BELUM DIAJUKAN'):'DRAFT'}</span>${done?'<div class="chev">▾</div>':''}</div></div>`;
           const actions=`<div class="row-actions"><button class="btn-small-edit" onclick="openExpenseModal('${x.id}')">✏️ EDIT</button>${(locked&&!appr&&!done)?`<button class="btn-small-edit" onclick="ajukanFromList('${x.id}')">📲 AJUKAN</button>`:''}${canReal?`<button class="btn-small-edit" onclick="openActualFromList('${x.id}')">💵 REALISASI</button>`:''}${done?`<button class="btn-small-edit" onclick="sendExpenseWA('${x.id}')">📲 WA</button>`:''}<button class="btn-small-delete" onclick="deleteExpense('${x.id}')">🗑️ HAPUS</button></div>`;
           if(!done) return `<article class="expense-row">${head}${suHtml}${actions}</article>`;
           return `<article class="expense-row clickable" id="exp_${x.id}"><div onclick="toggleExpenseDetail('${x.id}')">${head}</div>
@@ -1407,6 +1517,7 @@
               ${suHtml}
               ${(x.repairs||[]).length?`<div class="expense-meta" style="margin-top:10px">🔧 Perbaikan: ${x.repairs.map(safeText).join(', ')}</div>`:''}
               <div class="bel-table" style="margin-top:10px"><div class="bel-row bel-head"><span>Barang</span><span>Estimasi</span><span>Realisasi</span></div>${ps.map(p=>`<div class="bel-row"><span>${safeText(itemLabel(Object.assign({},p,{name:p.name||'Belanja'})))}</span><span>${fmtNum(Number(p.estimate)||0)||'0'}</span>${Number(p.actual)>0?`<span>${fmtNum(p.actual)}</span>`:'<span class="muted">—</span>'}</div>`).join('')}<div class="bel-row bel-total"><span>Jumlah</span><span>${rupiah(es)}</span><span>${rupiah(ac)}</span></div></div>
+              <div class="money-line"><span>Sumber dana</span><strong>${safeText(channelLabelText(x.channel))}</strong></div>
               <div class="money-line"><span>Uang belanja</span><strong>${rupiah(x.budget)}</strong></div><div class="money-line"><span>Sisa uang</span><strong>${rupiah((Number(x.budget)||0)-ac)}</strong></div>
               ${x.notes?`<div class="expense-meta" style="margin-top:8px">📝 ${safeText(x.notes)}</div>`:''}
               ${actions}
@@ -1417,6 +1528,7 @@
         const x=expenseItems.find(y=>y.id===id); if(!x)return;
         document.getElementById('expenseId').value=x.id;
         document.getElementById('expenseDate').value=x.date||localToday();
+        const payEl=document.getElementById('expensePayChannel'); if(payEl) payEl.value=normalizeChannel(x.channel);
         document.getElementById('expenseVehicle').value=x.vehicle||'';
         document.getElementById('expenseBudget').value=fmtNum(x.budget);
         document.getElementById('expenseNotes').value=x.notes||'';
@@ -1437,14 +1549,14 @@
             await removeRecordCloud(target);
         }catch(e){
             console.error('Gagal menghapus catatan dari database:',e);
-            alert('Catatan tidak dapat dihapus dari database. Pastikan SQL tabel sudah dijalankan dan koneksi internet aktif.');
+            alert('Catatan tidak dapat dihapus dari database.');
             return;
         }
         expenseItems=expenseItems.filter(x=>String(x.id)!==String(id));
         try{localStorage.setItem(EXPENSE_STORAGE_KEY,JSON.stringify(expenseItems));}catch(e){}
         renderExpenses();
     }
-    /* ===== Laporan gambar (PNG) untuk WhatsApp ===== */
+
     let reportBlob=null, reportUrl='', reportName='laporan.png', reportCaption='Laporan Belanja & Servis Armada';
     const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
     const tglPanjang = d => { const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m?`${Number(m[3])} ${BULAN[Number(m[2])-1]} ${m[1]}`:(d||'-'); };
@@ -1465,20 +1577,18 @@
             if(cur) out.push(cur); return out.length?out:['']; };
         let y=0;
 
-        // Header
         if(draw){ const g=ctx.createLinearGradient(0,0,W,96); g.addColorStop(0,'#0d3b66'); g.addColorStop(1,'#0a9494'); ctx.fillStyle=g; ctx.fillRect(0,0,W,96); }
         T('LAPORAN BELANJA & SERVIS ARMADA',P,26,F(21,'700'),'#ffffff');
         T('SBR FLEET CONTROL',P,58,F(12,'600'),'rgba(255,255,255,.8)');
         y=96+22;
 
-        // Armada + tanggal
         const vLines=wrap(rec.vehicle||'-',W-2*P-190,F(19,'700'));
         T('ARMADA',P,y,F(11,'700'),MUTED); T('TANGGAL',W-P,y,F(11,'700'),MUTED,'right');
         vLines.forEach((ln,i)=>T(ln,P,y+16+i*24,F(19,'700'),DARK));
         T(tglPanjang(rec.date),W-P,y+19,F(15,'700'),DARK,'right');
-        y+=16+vLines.length*24+14; L(y); y+=16;
+        T('Sumber: '+channelLabelText(rec.channel),W-P,y+41,F(12,'600'),TEAL,'right');
+        y+=16+Math.max(vLines.length*24,42)+14; L(y); y+=16;
 
-        // Jenis perbaikan
         if((rec.repairs||[]).length){
             T('JENIS PERBAIKAN',P,y,F(12,'700'),TEAL); y+=22;
             rec.repairs.forEach(r=>{
@@ -1490,7 +1600,6 @@
             y+=10;
         }
 
-        // Tabel belanja
         T('RINCIAN BELANJA',P,y,F(12,'700'),TEAL); y+=22;
         const colW=140, nameW=W-2*P-2*colW, c2=P+nameW+colW, c3=W-P;
         R(P,y,W-2*P,30,HEAD,8);
@@ -1509,7 +1618,6 @@
         T('JUMLAH',P+12,y+14,F(13,'700'),DARK); T(rupiah(est),c2-12,y+13,F(14,'700'),DARK,'right'); T(act>0?rupiah(act):'—',c3-12,y+13,F(14,'700'),DARK,'right');
         y+=4+36+22;
 
-        // Ringkasan
         const rows=[];
         if(act>0) rows.push(['Jumlah realisasi',rupiah(act),DARK,15]);
         if(act>0 && est>0){ const d=act-est; rows.push([d<=0?'Lebih hemat dari estimasi':'Melebihi estimasi',rupiah(Math.abs(d)),d<=0?'#1c8a60':'#c62828',14]); }
@@ -1517,7 +1625,7 @@
         let sisaRow=null;
         if(budget>0 && act>0){ const sisa=budget-act; sisaRow=[sisa>=0?'SISA UANG':'KURANG',rupiah(Math.abs(sisa)),sisa>=0?'#1c8a60':'#c62828']; }
         if(rows.length||sisaRow){
-            const boxH=16+rows.length*30+(sisaRow?46:0)+(rows.length&&!sisaRow?0:0)+4;
+            const boxH=16+rows.length*30+(sisaRow?46:0)+4;
             R(P,y,W-2*P,boxH,'#f2f8fb',12);
             let by=y+16;
             rows.forEach(r=>{ T(r[0],P+16,by+2,F(14),MUTED); T(r[1],W-P-16,by,F(r[3],'700'),r[2],'right'); by+=30; });
@@ -1525,14 +1633,12 @@
             y+=boxH+20;
         }
 
-        // Catatan
         if(rec.notes){
             T('CATATAN',P,y,F(12,'700'),TEAL); y+=22;
             wrap(rec.notes,W-2*P,F(14)).forEach(ln=>{ T(ln,P,y,F(14),DARK); y+=20; });
             y+=12;
         }
 
-        // Footer
         const now=new Date();
         const stamp=`${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
         T(`Dibuat dari SBR Fleet Control  •  ${stamp}`,W/2,y+6,F(11),MUTED,'center');
@@ -1550,12 +1656,13 @@
     function sendExpenseWA(id=''){
         const x=id?expenseItems.find(y=>y.id===id):null;
         let rec;
-        if(x){ rec={date:x.date,vehicle:x.vehicle,repairs:x.repairs||[],purchases:(x.purchases||[]).map(p=>(Object.assign({},p,{name:itemLabel(p)}))),budget:x.budget,notes:x.notes}; }
+        if(x){ rec={date:x.date,channel:x.channel,vehicle:x.vehicle,repairs:x.repairs||[],purchases:(x.purchases||[]).map(p=>(Object.assign({},p,{name:itemLabel(p)}))),budget:x.budget,notes:x.notes}; }
         else{
           const vehicle=expenseKind==='stok'?'Stok Gudang':document.getElementById('expenseVehicle').value;
+          const channel=normalizeChannel((document.getElementById('expensePayChannel')||{}).value);
           const purchases=purchaseDraft.filter(hasPurchase).map(p=>({name:itemLabel(p),estimate:Number(p.estimate)||0,actual:Number(p.actual)||0}));
           if(!vehicle||!purchases.length){ alert('Pilih armada dan isi daftar belanja sebelum membuat laporan.'); return; }
-          rec={date:document.getElementById('expenseDate').value,vehicle,repairs:expenseKind==='stok'?[]:repairDraft.map(v=>String(v).trim()).filter(Boolean),purchases,budget:parseNum(document.getElementById('expenseBudget').value)||0,notes:document.getElementById('expenseNotes').value.trim()};
+          rec={date:document.getElementById('expenseDate').value,channel,vehicle,repairs:expenseKind==='stok'?[]:repairDraft.map(v=>String(v).trim()).filter(Boolean),purchases,budget:parseNum(document.getElementById('expenseBudget').value)||0,notes:document.getElementById('expenseNotes').value.trim()};
         }
         const cv=renderReportCanvas(rec);
         const _n=new Date(), _t=`${String(_n.getHours()).padStart(2,'0')}${String(_n.getMinutes()).padStart(2,'0')}${String(_n.getSeconds()).padStart(2,'0')}`;
@@ -1572,8 +1679,6 @@
     }
     function closeReport(){ closeEl('reportModal'); }
     function downloadReport(){
-        // Unduhan memakai nama file otomatis; tidak membuat form/dialog Save As dari aplikasi.
-        // Jika browser sendiri disetel "Tanya lokasi penyimpanan", pengaturan browser tetap berlaku.
         if(!reportBlob) return;
         const url = URL.createObjectURL(reportBlob);
         const a = document.createElement('a');
@@ -1590,17 +1695,14 @@
         if(!reportBlob) return;
         reportHint('');
         const file=new File([reportBlob], reportName || 'laporan-servis-armada.png', {type:'image/png'});
-        // Jika browser mendukung berbagi file, tampilkan menu Share Android agar WhatsApp bisa dipilih
         if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
             try {
                 await navigator.share({files:[file], title:'Laporan Belanja & Servis Armada', text:reportCaption});
                 return;
             } catch(e) {
                 if(e && e.name === 'AbortError') return;
-                // Jika berbagi file gagal, lanjut ke fallback unduh otomatis + buka WhatsApp.
             }
         }
-        // Fallback: mulai buka WhatsApp langsung (tanpa menunggu unduhan), lalu unduh PNG dengan nama otomatis.
         const waWindow = window.open('about:blank', '_blank');
         downloadReport();
         const waUrl = `https://wa.me/?text=${encodeURIComponent(reportCaption + '\n\nGambar laporan sudah diunduh. Silakan lampirkan file PNG terbaru dari folder Download.')}`;
@@ -1608,7 +1710,7 @@
         else window.location.href = waUrl;
         reportHint('Gambar sedang diunduh dengan nama otomatis. WhatsApp dibuka; bila gambar belum terlampir, pilih 📎 lalu ambil PNG terbaru dari folder Download.');
     }
-    /* ===== Kategori belanja & Gudang ===== */
+
     const parseQty = v => { const n=Number(String(v==null?'':v).replace(',','.')); return isFinite(n)&&n>0?n:0; };
     const fmtQty = n => String(Math.round(Number(n)*100)/100).replace('.',',');
     const itemLabel = p => {
@@ -1631,7 +1733,6 @@
         renderPurchaseDraft(); renderStockUse();
     }
 
-    /* ===== Pakai stok gudang saat service (otomatis memotong saldo gudang) ===== */
     let stockUseDraft=[];
     const validStockUse = () => stockUseDraft.filter(x=>String(x.name||'').trim() && parseQty(x.qty)>0);
     function stockUseAvail(){
@@ -1676,7 +1777,7 @@
     }
     function addStockUse(){
         const avail=stockUseAvail();
-        if(!Object.values(avail).some(v=>v.sisa>0)){ alert('Belum ada stok di gudang. Lakukan Belanja Stok dan isi realisasinya dulu, atau gunakan Belanja Langsung.'); return; }
+        if(!Object.values(avail).some(v=>v.sisa>0)){ alert('Belum ada stok di gudang.'); return; }
         stockUseDraft.push({key:'',name:'',unit:'',qty:''}); renderStockUse();
     }
     function pickStockUse(i,key){
@@ -1708,13 +1809,11 @@
                 const e=get(r.item,r.unit); e.outQty+=q; e.fromStok=true;
                 moves.push({type:'keluar',id:r.id,date:r.date,name:e.name,qty:q,unit:r.unit||e.unit,vehicle:r.vehicle,note:r.notes,at:r.updatedAt||r.date});
             } else {
-                // Pakai stok gudang saat service: memotong saldo gudang (tanpa mengurangi kas).
                 if(!r.deleted) (r.stockUse||[]).forEach(su=>{
                     const q=parseQty(su.qty); if(!String(su.name||'').trim()||!q) return;
                     const e=get(su.name,su.unit); e.outQty+=q; e.fromStok=true;
                     moves.push({type:'keluar',stockUse:true,id:r.id,date:r.date,name:e.name,qty:q,unit:su.unit||e.unit,vehicle:r.vehicle,at:r.updatedAt||r.date});
                 });
-                // Belanja langsung: otomatis masuk gudang lalu langsung terpakai, stok bersih tidak berubah.
                 (r.purchases||[]).forEach(p=>{
                     const q=parseQty(p.qty), act=Number(p.actual)||0;
                     if(!String(p.name||'').trim()||!q||!(act>0)) return;
@@ -1757,7 +1856,7 @@
     function openStockOut(idx){
         const {map}=computeStock();
         const avail=[...map.values()].filter(x=>x.inQty-x.outQty>0).sort((a,b)=>a.name.localeCompare(b.name,'id'));
-        if(!avail.length){ alert('Belum ada stok di gudang. Lakukan belanja stok dan isi realisasinya dulu.'); return; }
+        if(!avail.length){ alert('Belum ada stok di gudang.'); return; }
         const sel=document.getElementById('soItem');
         sel.innerHTML=avail.map(x=>`<option value="${safeText(x.key)}" data-unit="${safeText(x.unit)}">${safeText(x.name)} (stok ${fmtQty(x.inQty-x.outQty)} ${safeText(x.unit)})</option>`).join('');
         const pre = (typeof idx==='number') ? gudangKeys[idx] : '';
@@ -1789,20 +1888,61 @@
             if(error) throw error;
         }catch(err){
             console.error('Gagal menyimpan pemakaian stok:',err);
-            alert('Pemakaian belum tersinkron ke database. Data sementara tetap disimpan di perangkat ini.');
         }
         expenseItems=[rec,...expenseItems];
         try{localStorage.setItem(EXPENSE_STORAGE_KEY,JSON.stringify(expenseItems));}catch(e){}
         closeStockOut(); renderExpenses();
     }
 
-    // Buku kas: saldo awal + isi kas - realisasi pembelanjaan, dalam satu riwayat berjalan.
-    const KAS_SALDO_KEY = 'sbr_fleet_kas_saldo_awal_v1';
-    function saveSaldoAwal(){
-        const val=parseNum(document.getElementById('kasSaldoAwal').value)||0;
-        try{localStorage.setItem(KAS_SALDO_KEY,String(val));}catch(e){}
+    // Buku kas: Saldo awal dianggap Rp 0. Dari mutasi kas bersih (Rp 1.824.495), Rp 686.318 dialokasikan ke E-Wallet DANA dan sisanya Rp 1.138.177 ke Cash.
+    const KAS_SALDO_KEY = 'sbr_fleet_kas_saldo_awal_v3';
+    const KAS_SALDO_DANA_KEY = 'sbr_fleet_kas_saldo_awal_dana_v3';
+    const ALOKASI_DANA_EXISTING = 686318;
+
+    function getStoredSaldoDana(){
+        try{
+            const raw = localStorage.getItem(KAS_SALDO_DANA_KEY);
+            if(raw === null || raw === '') return 0;
+            const n = Number(raw);
+            return isFinite(n) ? n : 0;
+        }catch(e){
+            return 0;
+        }
+    }
+
+    function getStoredSaldoCash(){
+        try{
+            const raw = localStorage.getItem(KAS_SALDO_KEY);
+            if(raw === null || raw === '') return 0;
+            const n = Number(raw);
+            return isFinite(n) ? n : 0;
+        }catch(e){
+            return 0;
+        }
+    }
+
+    function resetSaldoNol(){
+        try{
+            localStorage.setItem(KAS_SALDO_KEY, '0');
+            localStorage.setItem(KAS_SALDO_DANA_KEY, '0');
+        }catch(e){}
+        const cashInp = document.getElementById('kasSaldoAwalCash');
+        const danaInp = document.getElementById('kasSaldoAwalDana');
+        if(cashInp) cashInp.value = '';
+        if(danaInp) danaInp.value = '';
         renderBukuKas();
-        alert('Saldo awal disimpan pada perangkat ini.');
+        alert('Saldo awal berhasil direset ke Rp 0.');
+    }
+
+    function saveSaldoAwal(){
+        const valCash=parseNum(document.getElementById('kasSaldoAwalCash').value)||0;
+        const valDana=parseNum(document.getElementById('kasSaldoAwalDana').value)||0;
+        try{
+            localStorage.setItem(KAS_SALDO_KEY,String(valCash));
+            localStorage.setItem(KAS_SALDO_DANA_KEY,String(valDana));
+        }catch(e){}
+        renderBukuKas();
+        alert('Saldo awal Cash & E-Wallet DANA berhasil disimpan pada perangkat ini.');
     }
     function populateKasVehicle(){
         const el=document.getElementById('kasMasukVehicle'); if(!el)return;
@@ -1815,6 +1955,7 @@
     let savingKas=false;
     async function saveKasMasuk(){
         if(savingKas)return;
+        const channel=normalizeChannel((document.getElementById('kasMasukChannel')||{}).value);
         const date=document.getElementById('kasMasukDate').value||localToday();
         const nominal=parseNum(document.getElementById('kasMasukNominal').value)||0;
         const vehicle=document.getElementById('kasMasukVehicle').value||'';
@@ -1823,7 +1964,8 @@
         savingKas=true;
         const saveBtn=document.querySelector('[onclick="saveKasMasuk()"]'); if(saveBtn)saveBtn.disabled=true;
         try{
-        const rec={id:editingKasMasukId||`kas_${Date.now()}`,kind:'kas_masuk',date,nominal,vehicle,notes:notes||'Isi kas',updatedAt:new Date().toISOString()};
+        const isEdit=!!editingKasMasukId;
+        const rec={id:editingKasMasukId||`kas_${Date.now()}`,kind:'kas_masuk',channel,date,nominal,vehicle,notes:notes||(channel==='dana'?'Top up E-Wallet DANA':'Isi kas tunai'),updatedAt:new Date().toISOString()};
         let synced=false;
         try{
             const {error}=await _sb.from(SERVICE_RECORDS_TABLE).upsert({id:String(rec.id),toko_id:getTokoIdForRecord(rec),data:rec,updated_at:rec.updatedAt},{onConflict:'id'});
@@ -1833,19 +1975,21 @@
         expenseItems=[rec,...expenseItems.filter(x=>String(x.id)!==String(rec.id))];
         try{localStorage.setItem(EXPENSE_STORAGE_KEY,JSON.stringify(expenseItems));}catch(e){}
         editingKasMasukId='';
+        document.getElementById('kasMasukChannel').value='cash';
         document.getElementById('kasMasukDate').value=localToday();
         document.getElementById('kasMasukNominal').value='';
         document.getElementById('kasMasukNote').value='';
         document.getElementById('kasMasukVehicle').value='';
         const btn=document.querySelector('[onclick="saveKasMasuk()"]'); if(btn)btn.textContent='＋ SIMPAN ISI KAS';
         renderExpenses();
-        alert(synced?(rec.id.startsWith('kas_')?'Isi kas berhasil disimpan dan disinkronkan.':'Perubahan isi kas berhasil disimpan dan disinkronkan.'):'Isi kas tersimpan sementara di perangkat ini, tetapi belum tersinkron ke database.');
+        alert(synced?(isEdit?'Perubahan isi kas berhasil disimpan dan disinkronkan.':'Isi kas berhasil disimpan dan disinkronkan.'):'Isi kas tersimpan sementara di perangkat ini.');
         }finally{ savingKas=false; const b=document.querySelector('[onclick="saveKasMasuk()"]'); if(b)b.disabled=false; }
     }
     function editKasMasuk(id){
         const rec=(expenseItems||[]).find(x=>String(x.id)===String(id)&&x.kind==='kas_masuk');
         if(!rec){alert('Catatan isi kas tidak ditemukan.');return;}
         editingKasMasukId=String(rec.id);
+        const chEl=document.getElementById('kasMasukChannel'); if(chEl) chEl.value=normalizeChannel(rec.channel);
         document.getElementById('kasMasukDate').value=rec.date||localToday();
         document.getElementById('kasMasukNominal').value=fmtNum(rec.nominal||0);
         populateKasVehicle(); document.getElementById('kasMasukVehicle').value=rec.vehicle||'';
@@ -1859,7 +2003,7 @@
         const entry=(expenseItems||[]).find(x=>String(x.id)===key&&x.kind==='kas_masuk');
         if(entry){
             if(!confirm(`Hapus catatan isi kas ${rupiah(entry.nominal)} tanggal ${tglIndo(entry.date)}? Saldo akan dihitung ulang.`))return;
-            try{await removeRecordCloud(entry);}catch(e){console.error(e);alert('Tidak bisa menghapus dari database. Pastikan koneksi internet aktif.');return;}
+            try{await removeRecordCloud(entry);}catch(e){console.error(e);alert('Tidak bisa menghapus dari database.');return;}
             expenseItems=expenseItems.filter(x=>String(x.id)!==key);try{localStorage.setItem(EXPENSE_STORAGE_KEY,JSON.stringify(expenseItems));}catch(e){}
             renderExpenses();return;
         }
@@ -1869,51 +2013,98 @@
         const purchase=rec.purchases[idx];
         if(!confirm(`Hapus transaksi belanja “${purchase.name||'Belanja'}” senilai ${rupiah(purchase.actual)}? Saldo akan dihitung ulang.`))return;
         const updated={...rec,purchases:rec.purchases.filter((_,i)=>i!==idx),updatedAt:new Date().toISOString()};
-        try{const {error}=await _sb.from(SERVICE_RECORDS_TABLE).upsert({id:String(updated.id),toko_id:getTokoIdForRecord(updated),data:updated,updated_at:updated.updatedAt},{onConflict:'id'});if(error)throw error;}catch(e){console.error(e);alert('Transaksi belanja belum bisa diubah di database. Periksa koneksi internet.');return;}
+        try{const {error}=await _sb.from(SERVICE_RECORDS_TABLE).upsert({id:String(updated.id),toko_id:getTokoIdForRecord(updated),data:updated,updated_at:updated.updatedAt},{onConflict:'id'});if(error)throw error;}catch(e){console.error(e);alert('Transaksi belanja belum bisa diubah di database.');return;}
         expenseItems=expenseItems.map(x=>String(x.id)===parentId?updated:x);try{localStorage.setItem(EXPENSE_STORAGE_KEY,JSON.stringify(expenseItems));}catch(e){}
         renderExpenses();
     }
     function renderBukuKas(){
-        const input=document.getElementById('kasSaldoAwal'); if(!input)return;
-        let awal=0; try{awal=Number(localStorage.getItem(KAS_SALDO_KEY)||0)||0;}catch(e){}
-        if(document.activeElement!==input) input.value=fmtNum(awal);
+        const inputCash=document.getElementById('kasSaldoAwalCash');
+        const inputDana=document.getElementById('kasSaldoAwalDana');
+        if(!inputCash||!inputDana)return;
+        let awalCash=0, awalDana=0;
+        if(document.activeElement===inputCash){
+            awalCash=parseNum(inputCash.value)||0;
+        } else {
+            awalCash=getStoredSaldoCash();
+            inputCash.value=awalCash>0?fmtNum(awalCash):'';
+        }
+        if(document.activeElement===inputDana){
+            awalDana=parseNum(inputDana.value)||0;
+        } else {
+            awalDana=getStoredSaldoDana();
+            inputDana.value=awalDana>0?fmtNum(awalDana):'';
+        }
+
         const rows=[];
         (expenseItems||[]).forEach(rec=>{
             if(!rec||rec.deleted)return;
+            const channel=normalizeChannel(rec.channel);
             if(rec.kind==='kas_masuk'){
                 const nominal=Number(rec.nominal)||0;if(nominal<=0)return;
-                rows.push({date:rec.date||'',vehicle:rec.vehicle||'',name:'Isi Kas',nominal,type:'masuk',id:String(rec.id),notes:rec.notes||'Isi kas',createdAt:rec.updatedAt||''});
+                rows.push({date:rec.date||'',channel,vehicle:rec.vehicle||'',name:channel==='dana'?'Isi Saldo DANA':'Isi Kas Cash',nominal,type:'masuk',id:String(rec.id),notes:rec.notes||'Isi kas',createdAt:rec.updatedAt||''});
                 return;
             }
             if(rec.kind==='keluar')return;
             (rec.purchases||[]).forEach((p,i)=>{
                 const nominal=Number(p.actual)||0;if(nominal<=0)return;
-                rows.push({date:rec.date||'',vehicle:rec.vehicle||'',name:p.name||'Belanja',qty:p.qty,unit:p.unit,nominal,type:'keluar',kind:rec.kind||'langsung',id:rec.id+'_'+i,parentId:String(rec.id),purchaseIndex:i,notes:rec.notes||'',createdAt:rec.updatedAt||''});
+                rows.push({date:rec.date||'',channel,vehicle:rec.vehicle||'',name:p.name||'Belanja',qty:p.qty,unit:p.unit,nominal,type:'keluar',kind:rec.kind||'langsung',id:rec.id+'_'+i,parentId:String(rec.id),purchaseIndex:i,notes:rec.notes||'',createdAt:rec.updatedAt||''});
             });
         });
         rows.sort((a,b)=>String(a.date).localeCompare(String(b.date))||((a.type==='masuk'?0:1)-(b.type==='masuk'?0:1))||String(a.createdAt).localeCompare(String(b.createdAt))||String(a.id).localeCompare(String(b.id)));
-        let running=awal;
-        rows.forEach(r=>{running+=r.type==='masuk'?r.nominal:-r.nominal;r.balance=running;});
-        const totalMasuk=rows.filter(r=>r.type==='masuk').reduce((s,r)=>s+r.nominal,0);
-        const keluar=rows.filter(r=>r.type==='keluar').reduce((s,r)=>s+r.nominal,0);
-        const saldo=awal+totalMasuk-keluar;
-        document.getElementById('kasAwal').textContent=rupiah(awal);
-        document.getElementById('kasKeluar').textContent=rupiah(keluar);
-        const saldoEl=document.getElementById('kasSaldo'); saldoEl.textContent=rupiah(saldo); saldoEl.style.color=saldo<0?'#ff7675':'';
-        const dateEl=document.getElementById('kasFilterDate'),vehicleEl=document.getElementById('kasFilterVehicle');
-        const selectedDate=dateEl?dateEl.value:'',selectedVehicle=vehicleEl?vehicleEl.value:'';
+
+        let runCash=awalCash-ALOKASI_DANA_EXISTING, runDana=awalDana+ALOKASI_DANA_EXISTING;
+        rows.forEach(r=>{
+            if(r.channel==='dana'){
+                runDana+=r.type==='masuk'?r.nominal:-r.nominal;
+                r.channelBalance=runDana;
+            } else {
+                runCash+=r.type==='masuk'?r.nominal:-r.nominal;
+                r.channelBalance=runCash;
+            }
+            r.balance=runCash+runDana;
+        });
+
+        const masukCash=rows.filter(r=>r.type==='masuk'&&r.channel==='cash').reduce((s,r)=>s+r.nominal,0);
+        const masukDana=rows.filter(r=>r.type==='masuk'&&r.channel==='dana').reduce((s,r)=>s+r.nominal,0);
+        const keluarCash=rows.filter(r=>r.type==='keluar'&&r.channel==='cash').reduce((s,r)=>s+r.nominal,0);
+        const keluarDana=rows.filter(r=>r.type==='keluar'&&r.channel==='dana').reduce((s,r)=>s+r.nominal,0);
+
+        const saldoCash=awalCash+masukCash-keluarCash-ALOKASI_DANA_EXISTING;
+        const saldoDana=awalDana+ALOKASI_DANA_EXISTING+masukDana-keluarDana;
+        const awalTotal=awalCash+awalDana;
+        const keluarTotal=keluarCash+keluarDana;
+        const grandTotalGlobal=saldoCash+saldoDana;
+
+        const cashEl=document.getElementById('kasSaldoCash');
+        cashEl.textContent=rupiah(saldoCash);
+        cashEl.style.color=saldoCash<0?'#ff7675':'';
+        document.getElementById('kasDetailCash').textContent=`Awal ${rupiah(awalCash)} • Masuk ${rupiah(masukCash)} • Keluar ${rupiah(keluarCash)}`;
+
+        const danaEl=document.getElementById('kasSaldoDana');
+        danaEl.textContent=rupiah(saldoDana);
+        danaEl.style.color=saldoDana<0?'#ff7675':'';
+        document.getElementById('kasDetailDana').textContent=`Awal ${rupiah(awalDana)} • Masuk ${rupiah(masukDana)} • Keluar ${rupiah(keluarDana)}`;
+
+        document.getElementById('kasAwal').textContent=rupiah(awalTotal);
+        document.getElementById('kasKeluar').textContent=rupiah(keluarTotal);
+        const saldoEl=document.getElementById('kasSaldo');
+        saldoEl.textContent=rupiah(grandTotalGlobal);
+        saldoEl.style.color=grandTotalGlobal<0?'#ff7675':'';
+
+        const chFilterEl=document.getElementById('kasFilterChannel'),dateEl=document.getElementById('kasFilterDate'),vehicleEl=document.getElementById('kasFilterVehicle');
+        const selectedChannel=chFilterEl?chFilterEl.value:'',selectedDate=dateEl?dateEl.value:'',selectedVehicle=vehicleEl?vehicleEl.value:'';
         if(vehicleEl){
             const current=selectedVehicle;
             const vehicles=[...new Set(rows.map(r=>r.vehicle||'').filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id'));
             vehicleEl.innerHTML='<option value="">Semua armada</option>'+vehicles.map(v=>`<option value="${safeText(v)}">${safeText(v)}</option>`).join('');
             if(vehicles.includes(current))vehicleEl.value=current;
         }
-        const filtered=rows.filter(r=>(!selectedDate||String(r.date||'').slice(0,10)===selectedDate)&&(!selectedVehicle||r.vehicle===selectedVehicle));
+        const filtered=rows.filter(r=>(!selectedChannel||r.channel===selectedChannel)&&(!selectedDate||String(r.date||'').slice(0,10)===selectedDate)&&(!selectedVehicle||r.vehicle===selectedVehicle));
         document.getElementById('kasCount').textContent=rows.length+' transaksi';
         const info=document.getElementById('kasFilterInfo');
-        if(info)info.textContent=`Menampilkan ${filtered.length} dari ${rows.length} transaksi · Saldo sekarang ${rupiah(saldo)}`;
+        if(info)info.textContent=`Menampilkan ${filtered.length} dari ${rows.length} transaksi · Cash ${rupiah(saldoCash)} | DANA ${rupiah(saldoDana)} | Global ${rupiah(grandTotalGlobal)}`;
         const ledger=document.getElementById('kasLedger');
-        if(!filtered.length){ledger.innerHTML=rows.length?'<div class="empty-state">Tidak ada transaksi untuk tanggal/armada yang dipilih.</div>':'<div class="empty-state">Belum ada transaksi isi kas atau pembelanjaan.</div>';const pg0=document.getElementById('kasPager');if(pg0)pg0.style.display='none';return;}
+        if(!filtered.length){ledger.innerHTML=rows.length?'<div class="empty-state">Tidak ada transaksi untuk filter yang dipilih.</div>':'<div class="empty-state">Belum ada transaksi isi kas atau pembelanjaan.</div>';const pg0=document.getElementById('kasPager');if(pg0)pg0.style.display='none';return;}
         const totalPages=Math.max(1,Math.ceil(filtered.length/KAS_PAGE_SIZE));
         if(kasPage>totalPages)kasPage=totalPages; if(kasPage<1)kasPage=1;
         const pageRows=filtered.slice().reverse().slice((kasPage-1)*KAS_PAGE_SIZE,kasPage*KAS_PAGE_SIZE);
@@ -1922,10 +2113,9 @@
             pager.style.display=totalPages>1?'flex':'none';
             pager.innerHTML=`<button type="button" class="btn-small-edit" ${kasPage<=1?'disabled style="opacity:.4"':''} onclick="kasGoPage(${kasPage-1})">◀ Sebelumnya</button><span class="expense-meta">Halaman ${kasPage} / ${totalPages}</span><button type="button" class="btn-small-edit" ${kasPage>=totalPages?'disabled style="opacity:.4"':''} onclick="kasGoPage(${kasPage+1})">Berikutnya ▶</button>`;
         }
-        ledger.innerHTML=pageRows.map(r=>`<article class="expense-row"><div class="expense-row-head"><div><h4>${r.type==='masuk'?'📥':'🧾'} ${safeText(r.name)}</h4><div class="expense-meta">📅 ${safeText(tglIndo(r.date))}${r.vehicle?' · '+safeText(r.vehicle):' · Kas Umum'}${r.kind==='stok'?' · Stok Gudang':''}</div></div><strong style="color:${r.type==='masuk'?'#48d597':'#ffb36b'};white-space:nowrap">${r.type==='masuk'?'+':'−'} ${rupiah(r.nominal)}</strong></div>${r.type==='keluar'&&r.qty!=null?`<div class="money-line"><span>Jumlah</span><strong>${safeText(r.qty==null?'':fmtQty(r.qty))} ${safeText(r.unit||'')}</strong></div>`:''}${r.notes?`<div class="expense-meta">${safeText(r.notes)}</div>`:''}<div class="money-line"><span>Saldo setelah transaksi</span><strong style="color:${r.balance<0?'#ff7675':'var(--text)'}">${rupiah(r.balance)}</strong></div><div class="row-actions" style="margin-top:10px">${r.type==='masuk'?`<button type="button" class="btn-small-edit" onclick="editKasMasuk('${safeText(r.id)}')">✏️ EDIT</button>`:`<button type="button" class="btn-small-edit" onclick="closeKasHistory();openExpenseModal('${safeText(r.parentId||'')}')">✏️ EDIT BELANJA</button>`}<button type="button" class="btn-small-delete" onclick="deleteKasTransaction('${safeText(r.id)}')">🗑️ HAPUS</button></div></article>`).join('');
+        ledger.innerHTML=pageRows.map(r=>`<article class="expense-row"><div class="expense-row-head"><div><h4>${r.type==='masuk'?'📥':'🧾'} ${safeText(r.name)}</h4><div class="expense-meta">📅 ${safeText(tglIndo(r.date))} · ${channelBadgeHtml(r.channel)}${r.vehicle?' · '+safeText(r.vehicle):' · Kas Umum'}${r.kind==='stok'?' · Stok Gudang':''}</div></div><strong style="color:${r.type==='masuk'?'#48d597':'#ffb36b'};white-space:nowrap">${r.type==='masuk'?'+':'−'} ${rupiah(r.nominal)}</strong></div>${r.type==='keluar'&&r.qty!=null?`<div class="money-line"><span>Jumlah</span><strong>${safeText(r.qty==null?'':fmtQty(r.qty))} ${safeText(r.unit||'')}</strong></div>`:''}${r.notes?`<div class="expense-meta">${safeText(r.notes)}</div>`:''}<div class="money-line"><span>Saldo ${safeText(channelLabelText(r.channel))} setelah transaksi</span><strong style="color:${r.channelBalance<0?'#ff7675':'var(--text)'}">${rupiah(r.channelBalance)}</strong></div><div class="money-line"><span>Grand Total Saldo Global</span><strong style="color:${r.balance<0?'#ff7675':'var(--accent)'}">${rupiah(r.balance)}</strong></div><div class="row-actions" style="margin-top:10px">${r.type==='masuk'?`<button type="button" class="btn-small-edit" onclick="editKasMasuk('${safeText(r.id)}')">✏️ EDIT</button>`:`<button type="button" class="btn-small-edit" onclick="closeKasHistory();openExpenseModal('${safeText(r.parentId||'')}')">✏️ EDIT BELANJA</button>`}<button type="button" class="btn-small-delete" onclick="deleteKasTransaction('${safeText(r.id)}')">🗑️ HAPUS</button></div></article>`).join('');
     }
     const LIST_PAGE_SIZE=5; const listPages={svc:1,mut:1};
-    // Potong daftar sesuai halaman aktif dan gambar tombol navigasinya.
     function paginate(key,pagerId,arr){
         const totalPages=Math.max(1,Math.ceil(arr.length/LIST_PAGE_SIZE));
         if(listPages[key]>totalPages) listPages[key]=totalPages;
@@ -1946,6 +2136,7 @@
     function kasGoPage(n){ kasPage=n; renderBukuKas(); const m=document.querySelector('#kasHistoryModal .expense-modal-card'); if(m)m.scrollTop=0; }
     function resetKasFilters(){
         kasPage=1;
+        const c=document.getElementById('kasFilterChannel');if(c)c.value='';
         const d=document.getElementById('kasFilterDate');if(d)d.value='';
         const v=document.getElementById('kasFilterVehicle');if(v)v.value='';
         renderBukuKas();
