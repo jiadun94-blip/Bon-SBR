@@ -158,6 +158,53 @@
         .btn-card-save { background: #27ae60; color: white; width: 100%; padding: 10px; font-size: 15px; border-radius: 8px; font-weight: 900; text-transform: uppercase; border: none; cursor: pointer; margin-top: 8px; font-family: 'Roboto Condensed', Tahoma, sans-serif;}
         .btn-card-save:disabled { background: #718096; cursor: not-allowed; }
 
+        /* TOMBOL PRINT BLUETOOTH THERMAL (DEFAULT 58MM + DROPDOWN 80MM) */
+        .card-action-bar { display: flex; gap: 8px; margin-top: 8px; align-items: stretch; }
+        .card-action-bar .btn-card-save { margin-top: 0; flex: 1; }
+        .print-split-wrap { position: relative; display: flex; align-items: stretch; flex-shrink: 0; }
+        .btn-card-print {
+            background: #2b6cb0; color: #ffffff; padding: 10px 12px; font-size: 14px;
+            border-radius: 8px 0 0 8px; font-weight: 900; text-transform: uppercase;
+            border: none; cursor: pointer; font-family: 'Roboto Condensed', Tahoma, sans-serif;
+            display: flex; align-items: center; gap: 5px; white-space: nowrap;
+        }
+        .btn-card-print:hover { background: #2c5282; }
+        .btn-card-print:disabled { background: #718096; cursor: wait; }
+        .btn-print-caret {
+            background: #1e4e8c; color: #ffffff; padding: 10px 8px; font-size: 12px;
+            border-radius: 0 8px 8px 0; font-weight: 900; border: none;
+            border-left: 1px solid rgba(255,255,255,0.28); cursor: pointer;
+            font-family: 'Roboto Condensed', Tahoma, sans-serif;
+        }
+        .btn-print-caret:hover { background: #1a365d; }
+        .print-size-badge {
+            background: rgba(0,0,0,0.28); padding: 1px 5px; border-radius: 4px;
+            font-size: 11px; letter-spacing: 0.3px;
+        }
+        .bt-dot-status {
+            width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+            background: #cbd5e0;
+        }
+        .bt-dot-status.connected { background: #48bb78; box-shadow: 0 0 6px #48bb78; }
+        .print-dropdown-menu {
+            display: none; position: absolute; right: 0; bottom: calc(100% + 5px);
+            background: #1a202c; border: 2px solid #3182ce; border-radius: 8px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6); z-index: 150; min-width: 195px; overflow: hidden;
+        }
+        .print-dropdown-menu.show { display: block; }
+        .print-dropdown-item {
+            width: 100%; background: transparent; color: #fff; border: none;
+            padding: 9px 12px; text-align: left; font-size: 13px; font-weight: 900;
+            cursor: pointer; font-family: 'Roboto Condensed', Tahoma, sans-serif;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .print-dropdown-item:hover { background: #2b6cb0; }
+        .print-dropdown-item + .print-dropdown-item { border-top: 1px solid #2d3748; }
+        body.light-theme .print-dropdown-menu { background: #ffffff; border-color: #3182ce; }
+        body.light-theme .print-dropdown-item { color: #000000; }
+        body.light-theme .print-dropdown-item:hover { background: #ebf8ff; color: #1e4e8c; }
+        body.light-theme .print-dropdown-item + .print-dropdown-item { border-top-color: #e2e8f0; }
+
         .badge-shift { padding: 4px 8px; border-radius: 5px; color: white; font-size: 12px; font-weight: 900; text-transform: uppercase; display: inline-block; }
         .SUBUH { background: #e67e22; } .SIANG { background: #3498db; } .MALAM { background: #9b59b6; } .DIAMBIL { background: #27ae60; }
         .badge-tgl { background: grey; padding: 4px 8px; border-radius: 5px; color: #cbd5e0; font-size: 12px; font-weight: 700; display: inline-block; }
@@ -206,6 +253,45 @@
             border-radius: 50%;
             animation: pulseArmadaRing 1.8s infinite ease-out;
             pointer-events: none;
+        }
+
+        /* FALLBACK AREA CETAK BROWSER JIKA WEB BLUETOOTH TIDAK TERSEDIA */
+        #areaStrukThermal {
+            display: none;
+            background: #ffffff;
+            color: #000000;
+            font-family: 'Roboto Condensed', Tahoma, Arial, sans-serif;
+            box-sizing: border-box;
+        }
+        @media print {
+            @page { margin: 0; }
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .container, .modal-sbr {
+                display: none !important;
+            }
+            #areaStrukThermal {
+                display: block !important;
+                margin: 0 !important;
+                color: #000000 !important;
+                background: #ffffff !important;
+            }
+            #areaStrukThermal.paper-58 {
+                width: 58mm !important;
+                max-width: 58mm !important;
+                padding: 2mm 2.5mm 4mm 2.5mm !important;
+                font-size: 11px !important;
+            }
+            #areaStrukThermal.paper-80 {
+                width: 80mm !important;
+                max-width: 80mm !important;
+                padding: 3mm 4mm 5mm 4mm !important;
+                font-size: 13px !important;
+            }
         }
 
         @media (max-width: 768px) { 
@@ -319,6 +405,9 @@
     <div class="section-label database" style="margin-top: 24px;">📜 HISTORY PENGIRIMAN REAL-TIME (AKTIF &amp; SELESAI HARI INI)</div>
     <div id="logJadwalTerkini"></div>
 </div>
+
+<!-- AREA FALLBACK CETAK BROWSER JIKA WEB BLUETOOTH TIDAK TERSEDIA -->
+<div id="areaStrukThermal" class="paper-58"></div>
 
 <!-- MODAL SET LOKASI AGEN MANUAL -->
 <div id="modalSetLokasiAgen" class="modal-sbr">
@@ -453,6 +542,11 @@
     let masterCacheAgenDB = []; 
     let cacheRiwayatTerakhirAgen = {}; 
     let indexEditAntreanAktif = -1; 
+    let ukuranKertasPrintDefault = localStorage.getItem('sbr_print_paper') || '58';
+
+    // STATE CHROME WEB BLUETOOTH ESC/POS PRINTER
+    let btPrinterDevice = null;
+    let btPrinterCharacteristic = null;
 
     function getTanggalOtomatisSekarang() {
         const now = new Date();
@@ -1195,12 +1289,408 @@
         }, 'image/png');
     }
 
+    function toggleDropdownPrint(index, event) {
+        if (event) event.stopPropagation();
+        document.querySelectorAll('.print-dropdown-menu').forEach((el, idx) => {
+            if (idx === index) {
+                el.classList.toggle('show');
+            } else {
+                el.classList.remove('show');
+            }
+        });
+    }
+
+    document.addEventListener('click', function() {
+        document.querySelectorAll('.print-dropdown-menu.show').forEach(el => el.classList.remove('show'));
+    });
+
+    function updateIndicatorBluetoothUI() {
+        const isConnected = !!(btPrinterDevice && btPrinterDevice.gatt && btPrinterDevice.gatt.connected && btPrinterCharacteristic);
+        document.querySelectorAll('.bt-dot-status').forEach(dot => {
+            dot.classList.toggle('connected', isConnected);
+        });
+    }
+
+    async function hubungkanPrinterBluetoothChrome(forceReconnect = false) {
+        if (!navigator.bluetooth) {
+            throw new Error("Browser ini tidak mendukung Chrome Web Bluetooth API. Gunakan Google Chrome di Android / Laptop.");
+        }
+
+        if (!forceReconnect && btPrinterDevice && btPrinterDevice.gatt && btPrinterDevice.gatt.connected && btPrinterCharacteristic) {
+            return btPrinterCharacteristic;
+        }
+
+        if (forceReconnect && btPrinterDevice && btPrinterDevice.gatt && btPrinterDevice.gatt.connected) {
+            try { btPrinterDevice.gatt.disconnect(); } catch (e) {}
+            btPrinterDevice = null;
+            btPrinterCharacteristic = null;
+            updateIndicatorBluetoothUI();
+        }
+
+        const standardServiceUUIDs = [
+            '000018f0-0000-1000-8000-00805f9b34fb',
+            '0000ae30-0000-1000-8000-00805f9b34fb',
+            '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+            'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+            '0000fee7-0000-1000-8000-00805f9b34fb',
+            '0000ff00-0000-1000-8000-00805f9b34fb'
+        ];
+
+        const device = await navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: standardServiceUUIDs
+        });
+
+        device.addEventListener('gattserverdisconnected', () => {
+            btPrinterCharacteristic = null;
+            updateIndicatorBluetoothUI();
+        });
+
+        const server = await device.gatt.connect();
+        let targetChar = null;
+
+        for (const svcUuid of standardServiceUUIDs) {
+            try {
+                const service = await server.getPrimaryService(svcUuid);
+                const chars = await service.getCharacteristics();
+                for (const c of chars) {
+                    if (c.properties.writeWithoutResponse || c.properties.write) {
+                        targetChar = c;
+                        break;
+                    }
+                }
+                if (targetChar) break;
+            } catch (e) {}
+        }
+
+        if (!targetChar) {
+            const services = await server.getPrimaryServices();
+            for (const service of services) {
+                const chars = await service.getCharacteristics();
+                for (const c of chars) {
+                    if (c.properties.writeWithoutResponse || c.properties.write) {
+                        targetChar = c;
+                        break;
+                    }
+                }
+                if (targetChar) break;
+            }
+        }
+
+        if (!targetChar) {
+            throw new Error("Karakteristik tulis printer thermal tidak ditemukan pada perangkat Bluetooth ini.");
+        }
+
+        btPrinterDevice = device;
+        btPrinterCharacteristic = targetChar;
+        updateIndicatorBluetoothUI();
+        return targetChar;
+    }
+
+    async function gantiPrinterBluetooth() {
+        document.querySelectorAll('.print-dropdown-menu.show').forEach(el => el.classList.remove('show'));
+        try {
+            await hubungkanPrinterBluetoothChrome(true);
+            alert(`✅ Terhubung ke printer Bluetooth: ${btPrinterDevice.name || 'Printer Thermal'}`);
+        } catch (err) {
+            if (err && err.name !== 'NotFoundError') {
+                alert("❌ Gagal menghubungkan printer Bluetooth: " + err.message);
+            }
+        }
+    }
+
+    async function kirimBytesKeBluetooth(characteristic, dataBytes) {
+        const CHUNK_SIZE = 100;
+        for (let offset = 0; offset < dataBytes.length; offset += CHUNK_SIZE) {
+            const slice = dataBytes.slice(offset, offset + CHUNK_SIZE);
+            if (characteristic.properties.writeWithoutResponse) {
+                await characteristic.writeValueWithoutResponse(slice);
+            } else {
+                await characteristic.writeValue(slice);
+            }
+            await new Promise(resolve => setTimeout(resolve, 25));
+        }
+    }
+
+    function potongTeksPad(str, len, align = 'left') {
+        const clean = String(str || '').replace(/[^\x20-\x7E]/g, ' ');
+        if (clean.length > len) return clean.slice(0, len);
+        if (align === 'right') return clean.padStart(len, ' ');
+        if (align === 'center') {
+            const leftPad = Math.floor((len - clean.length) / 2);
+            return ' '.repeat(leftPad) + clean + ' '.repeat(len - clean.length - leftPad);
+        }
+        return clean.padEnd(len, ' ');
+    }
+
+    function susunPayloadEscPosPersiapanKiriman(index, kertas) {
+        const data = listKirimSementara[index];
+        const cols = (kertas === '80') ? 48 : 32;
+        const garisTebal = '='.repeat(cols);
+        const garisTipis = '-'.repeat(cols);
+
+        const tglSekarang = getTanggalOtomatisSekarang();
+        const jamCetak = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+        let namaMobil = data.plat_nomor || '-';
+        const unitMobil = masterKendaraan.find(m => m.plat === data.plat_nomor);
+        if (unitMobil && unitMobil.nama_unit) {
+            namaMobil = `${unitMobil.nama_unit} (${data.plat_nomor})`;
+        }
+        if (data.shift === 'Diambil') namaMobil = 'DIAMBIL SENDIRI';
+
+        const driverStr = data.shift === 'Diambil'
+            ? 'Diambil Sendiri'
+            : `${data.driver_1 || '-'} & ${data.driver_2 || '-'}`;
+
+        const ESC = 0x1B;
+        const GS = 0x1D;
+        const LF = 0x0A;
+        const encoder = new TextEncoder();
+        const chunks = [];
+
+        const pushBytes = (...bytes) => chunks.push(new Uint8Array(bytes));
+        const pushText = (txt) => chunks.push(encoder.encode(txt + '\n'));
+
+        // Init printer & pilih tabel karakter standar
+        pushBytes(ESC, 0x40);
+        pushBytes(ESC, 0x74, 0x00);
+
+        // Header Center + Bold
+        pushBytes(ESC, 0x61, 0x01); // Center
+        pushBytes(ESC, 0x45, 0x01); // Bold ON
+        pushBytes(GS, 0x21, 0x01);  // Double height
+        pushText('SBR PUTRA FOOD');
+        pushBytes(GS, 0x21, 0x00);  // Normal size
+        pushText('SLIP PENYIAPAN MUATAN DRIVER');
+        pushBytes(ESC, 0x45, 0x00); // Bold OFF
+        pushText(garisTebal);
+
+        // Info Jadwal Left
+        pushBytes(ESC, 0x61, 0x00); // Left
+        const labelW = 8;
+        pushText(`${potongTeksPad('TANGGAL', labelW)}: ${tglSekarang} (${jamCetak})`);
+        pushText(`${potongTeksPad('URUTAN', labelW)}: #${index + 1} (${(data.shift || '-').toUpperCase()})`);
+        pushBytes(ESC, 0x45, 0x01);
+        pushText(`${potongTeksPad('AGEN', labelW)}: ${data.nama_agen.toUpperCase()}`);
+        pushBytes(ESC, 0x45, 0x00);
+        pushText(`${potongTeksPad('ARMADA', labelW)}: ${namaMobil}`);
+        pushText(`${potongTeksPad('DRIVER', labelW)}: ${driverStr}`);
+        pushText(garisTebal);
+
+        // Judul Tabel Barang
+        pushBytes(ESC, 0x61, 0x01);
+        pushBytes(ESC, 0x45, 0x01);
+        pushText('DAFTAR BARANG MUATAN');
+        pushBytes(ESC, 0x61, 0x00);
+        pushText(garisTipis);
+
+        const colOrd = 5;
+        const colMuat = 6;
+        const colItem = cols - colOrd - colMuat;
+
+        pushText(
+            potongTeksPad('ITEM BARANG', colItem, 'left') +
+            potongTeksPad('ORD', colOrd, 'center') +
+            potongTeksPad('MUAT', colMuat, 'right')
+        );
+        pushBytes(ESC, 0x45, 0x00);
+        pushText(garisTipis);
+
+        let totalOrder = 0;
+        let totalPemenuhan = 0;
+        let adaItem = false;
+
+        data.barang.forEach(b => {
+            if (b.qty_order > 0 || b.qty_real > 0) {
+                adaItem = true;
+                const ord = parseInt(b.qty_order) || 0;
+                const real = parseInt(b.qty_real) || 0;
+                const siap = real > 0 ? real : ord;
+                totalOrder += ord;
+                totalPemenuhan += real;
+
+                const namaStr = `[ ] ${b.nama_barang}`;
+                if (namaStr.length > colItem) {
+                    pushText(namaStr.slice(0, cols));
+                    pushText(
+                        potongTeksPad('    ' + namaStr.slice(colItem), colItem, 'left') +
+                        potongTeksPad(String(ord), colOrd, 'center') +
+                        potongTeksPad(String(siap), colMuat, 'right')
+                    );
+                } else {
+                    pushText(
+                        potongTeksPad(namaStr, colItem, 'left') +
+                        potongTeksPad(String(ord), colOrd, 'center') +
+                        potongTeksPad(String(siap), colMuat, 'right')
+                    );
+                }
+            }
+        });
+
+        if (!adaItem) {
+            pushBytes(ESC, 0x61, 0x01);
+            pushText('(Belum ada rincian muatan)');
+            pushBytes(ESC, 0x61, 0x00);
+        }
+
+        const totalSiapKeseluruhan = totalPemenuhan > 0 ? totalPemenuhan : totalOrder;
+        pushText(garisTipis);
+        pushBytes(ESC, 0x45, 0x01);
+        pushText(
+            potongTeksPad('TOTAL QTY', colItem, 'left') +
+            potongTeksPad(String(totalOrder), colOrd, 'center') +
+            potongTeksPad(String(totalSiapKeseluruhan), colMuat, 'right')
+        );
+        pushBytes(ESC, 0x45, 0x00);
+        pushText(garisTebal);
+
+        // Kolom Tanda Tangan Checker & Driver
+        const halfCol = Math.floor(cols / 2);
+        pushText(
+            potongTeksPad('Checker Gudang', halfCol, 'center') +
+            potongTeksPad('Driver', cols - halfCol, 'center')
+        );
+        pushBytes(LF, LF, LF);
+        pushText(
+            potongTeksPad('( _________ )', halfCol, 'center') +
+            potongTeksPad('( _________ )', cols - halfCol, 'center')
+        );
+        pushBytes(LF);
+        pushBytes(ESC, 0x61, 0x01);
+        pushText('Cek fisik muatan sebelum berangkat');
+        pushBytes(LF, LF, LF, LF);
+
+        // Potong kertas (jika printer mendukung auto-cut)
+        pushBytes(GS, 0x56, 0x00);
+
+        const totalLength = chunks.reduce((acc, arr) => acc + arr.length, 0);
+        const merged = new Uint8Array(totalLength);
+        let pos = 0;
+        for (const arr of chunks) {
+            merged.set(arr, pos);
+            pos += arr.length;
+        }
+        return merged;
+    }
+
+    function cetakFallbackBrowser(index, kertas) {
+        const data = listKirimSementara[index];
+        const tglSekarang = getTanggalOtomatisSekarang();
+        const jamCetak = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+        let namaMobil = data.plat_nomor || '-';
+        const unitMobil = masterKendaraan.find(m => m.plat === data.plat_nomor);
+        if (unitMobil && unitMobil.nama_unit) {
+            namaMobil = `${unitMobil.nama_unit} (${data.plat_nomor})`;
+        }
+        if (data.shift === 'Diambil') namaMobil = 'DIAMBIL SENDIRI';
+
+        const driverStr = data.shift === 'Diambil'
+            ? 'Diambil Sendiri'
+            : `${data.driver_1 || '-'} & ${data.driver_2 || '-'}`;
+
+        let rowsBarangHTML = '';
+        let totalOrder = 0;
+        let totalPemenuhan = 0;
+
+        data.barang.forEach(b => {
+            if (b.qty_order > 0 || b.qty_real > 0) {
+                totalOrder += (parseInt(b.qty_order) || 0);
+                totalPemenuhan += (parseInt(b.qty_real) || 0);
+                const qtySiap = (parseInt(b.qty_real) > 0) ? b.qty_real : b.qty_order;
+                rowsBarangHTML += `
+                    <tr>
+                        <td style="padding:3px 2px 3px 0; border-bottom:1px dashed #999; vertical-align:top; font-weight:700;">☐ ${escapeHtmlAttr(b.nama_barang)}</td>
+                        <td style="padding:3px 2px; border-bottom:1px dashed #999; text-align:center; vertical-align:top; font-weight:700;">${b.qty_order}</td>
+                        <td style="padding:3px 0 3px 2px; border-bottom:1px dashed #999; text-align:center; vertical-align:top; font-weight:900;">${qtySiap}</td>
+                    </tr>
+                `;
+            }
+        });
+
+        if (!rowsBarangHTML) {
+            rowsBarangHTML = `<tr><td colspan="3" style="padding:8px 0; text-align:center; font-style:italic; border-bottom:1px dashed #999;">(Belum ada rincian muatan diinput)</td></tr>`;
+        }
+
+        const totalSiapKeseluruhan = totalPemenuhan > 0 ? totalPemenuhan : totalOrder;
+        const areaStruk = document.getElementById('areaStrukThermal');
+        areaStruk.className = `paper-${kertas}`;
+        areaStruk.innerHTML = `
+            <div style="text-align:center; border-bottom:2px solid #000; padding-bottom:4px; margin-bottom:5px;">
+                <div style="font-weight:900; font-size:${kertas === '80' ? '16px' : '14px'};">SBR PUTRA FOOD</div>
+                <div style="font-weight:900; font-size:${kertas === '80' ? '12px' : '10.5px'};">SLIP PENYIAPAN MUATAN DRIVER</div>
+            </div>
+            <table style="width:100%; border-collapse:collapse; font-size:${kertas === '80' ? '12px' : '10.5px'}; margin-bottom:5px;">
+                <tr><td style="width:32%; font-weight:700;">TANGGAL</td><td style="width:4%;">:</td><td style="font-weight:900;">${tglSekarang} (${jamCetak})</td></tr>
+                <tr><td style="font-weight:700;">URUTAN</td><td>:</td><td style="font-weight:900;">#${index + 1} (${escapeHtmlAttr((data.shift || '-').toUpperCase())})</td></tr>
+                <tr><td style="font-weight:700;">AGEN</td><td>:</td><td style="font-weight:900;">${escapeHtmlAttr(data.nama_agen.toUpperCase())}</td></tr>
+                <tr><td style="font-weight:700;">ARMADA</td><td>:</td><td style="font-weight:900;">${escapeHtmlAttr(namaMobil)}</td></tr>
+                <tr><td style="font-weight:700;">DRIVER</td><td>:</td><td style="font-weight:900;">${escapeHtmlAttr(driverStr)}</td></tr>
+            </table>
+            <table style="width:100%; border-collapse:collapse; font-size:${kertas === '80' ? '12px' : '10.5px'};">
+                <thead><tr><th style="text-align:left; border-bottom:1px solid #000;">ITEM BARANG</th><th style="text-align:center; border-bottom:1px solid #000;">ORD</th><th style="text-align:center; border-bottom:1px solid #000;">MUAT</th></tr></thead>
+                <tbody>${rowsBarangHTML}</tbody>
+                <tfoot><tr><td style="padding-top:4px; font-weight:900; border-top:1.5px solid #000;">TOTAL QTY</td><td style="padding-top:4px; text-align:center; font-weight:900; border-top:1.5px solid #000;">${totalOrder}</td><td style="padding-top:4px; text-align:center; font-weight:900; border-top:1.5px solid #000;">${totalSiapKeseluruhan}</td></tr></tfoot>
+            </table>
+            <div style="margin-top:8px; padding-top:4px; border-top:1px dashed #000; font-size:${kertas === '80' ? '11px' : '9.5px'};">
+                <table style="width:100%; text-align:center; border-collapse:collapse;">
+                    <tr><td style="width:50%; padding-bottom:22px; font-weight:700;">Checker Gudang</td><td style="width:50%; padding-bottom:22px; font-weight:700;">Driver</td></tr>
+                    <tr><td>( ____________ )</td><td>( ____________ )</td></tr>
+                </table>
+            </div>
+        `;
+        setTimeout(() => window.print(), 80);
+    }
+
+    async function printStrukPersiapanKiriman(index, ukuranMM) {
+        const data = listKirimSementara[index];
+        if (!data) return;
+
+        const kertas = (ukuranMM === '80') ? '80' : '58';
+        ukuranKertasPrintDefault = kertas;
+        localStorage.setItem('sbr_print_paper', kertas);
+
+        document.querySelectorAll('.print-dropdown-menu.show').forEach(el => el.classList.remove('show'));
+        document.querySelectorAll('.print-size-badge').forEach(b => b.innerText = `${kertas}mm`);
+
+        if (!navigator.bluetooth) {
+            cetakFallbackBrowser(index, kertas);
+            return;
+        }
+
+        const btnPrint = document.getElementById(`btnPrint_${index}`);
+        if (btnPrint) btnPrint.disabled = true;
+
+        try {
+            const charBluetooth = await hubungkanPrinterBluetoothChrome(false);
+            const payloadEscPos = susunPayloadEscPosPersiapanKiriman(index, kertas);
+            await kirimBytesKeBluetooth(charBluetooth, payloadEscPos);
+        } catch (err) {
+            if (err && err.name === 'NotFoundError') {
+                // User membatalkan pemilihan perangkat Bluetooth
+                return;
+            }
+            console.error("Chrome Bluetooth Print Error:", err);
+            const lanjutBrowser = confirm(
+                `⚠️ Gagal mencetak ke Printer Thermal Bluetooth:\n${err.message}\n\nIngin mencetak lewat dialog Print Browser biasa sebagai alternatif?`
+            );
+            if (lanjutBrowser) {
+                cetakFallbackBrowser(index, kertas);
+            }
+        } finally {
+            if (btnPrint) btnPrint.disabled = false;
+        }
+    }
+
     function renderListKirimCompact() {
         const container = document.getElementById('containerListKirim');
         if(listKirimSementara.length === 0) {
             container.innerHTML = `<div style="text-align:center; color:inherit; font-style:italic; padding:20px; background:#2d3748; border:2px dashed #4a5568; border-radius:12px;">Belum ada agen yang dimasukkan ke list kirim sementara.</div>`;
             return;
         }
+
+        const isBtConnected = !!(btPrinterDevice && btPrinterDevice.gatt && btPrinterDevice.gatt.connected && btPrinterCharacteristic);
 
         container.innerHTML = '';
         listKirimSementara.forEach((item, index) => {
@@ -1293,7 +1783,30 @@
                                 </div>
                             </div>
                         </div>
-                        <button type="button" class="btn-card-save" id="btnSimpan_${index}" onclick="simpanSatuAgenKeDatabase(${index})">🔒 FIX JADWAL AGEN INI</button>
+                        <div class="card-action-bar">
+                            <button type="button" class="btn-card-save" id="btnSimpan_${index}" onclick="simpanSatuAgenKeDatabase(${index})">🔒 FIX JADWAL AGEN INI</button>
+                            <div class="print-split-wrap">
+                                <button type="button" class="btn-card-print" id="btnPrint_${index}" onclick="printStrukPersiapanKiriman(${index}, ukuranKertasPrintDefault)" title="Print Bluetooth Thermal untuk Penyiapan Kiriman Driver">
+                                    <span class="bt-dot-status ${isBtConnected ? 'connected' : ''}"></span>
+                                    🖨️ PRINT <span class="print-size-badge">${ukuranKertasPrintDefault}mm</span>
+                                </button>
+                                <button type="button" class="btn-print-caret" onclick="toggleDropdownPrint(${index}, event)" title="Pilih Ukuran Kertas / Ganti Printer Bluetooth">▼</button>
+                                <div class="print-dropdown-menu" id="dropdownPrint_${index}">
+                                    <button type="button" class="print-dropdown-item" onclick="printStrukPersiapanKiriman(${index}, '58')">
+                                        <span>🧾 BT Print 58mm</span>
+                                        <span style="font-size:11px; opacity:0.85;">Default</span>
+                                    </button>
+                                    <button type="button" class="print-dropdown-item" onclick="printStrukPersiapanKiriman(${index}, '80')">
+                                        <span>🧾 BT Print 80mm</span>
+                                        <span style="font-size:11px; opacity:0.85;">Lebar</span>
+                                    </button>
+                                    <button type="button" class="print-dropdown-item" onclick="gantiPrinterBluetooth()">
+                                        <span>🔌 Pilih Printer BT</span>
+                                        <span style="font-size:11px; opacity:0.85;">Pairing</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="card-right-muatan">
