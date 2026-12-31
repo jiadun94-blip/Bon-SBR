@@ -1547,7 +1547,7 @@
         renderHeaderWizard();
     }
 
-    function wizardNext() {
+    async function wizardNext() {
         const step = headerWizardSteps[headerWizardStep];
         if (step.id === 'pilihAgen' && !headerWizardDraft.pilihAgen) return alert('Silakan pilih agen terlebih dahulu.');
         if (step.id === 'pilihMobil' && !headerWizardDraft.pilihMobil) return alert('Silakan pilih mobil terlebih dahulu.');
@@ -1560,6 +1560,7 @@
         });
         if (oldAgen && oldAgen !== headerWizardDraft.pilihAgen && (itemsKirim.length > 0 || itemsRetur.length > 0)) {
             const newAg = headerWizardDraft.pilihAgen;
+            await ensureHargaAgenLoaded(newAg, { force: true });
             itemsKirim.forEach(it => {
                 it.harga = database.harga[newAg]?.[`${it.barang}_${it.satuan}`] || 0;
                 it.total = it.qty * it.harga;
@@ -1991,6 +1992,143 @@
     }
 
     const MASTER_CACHE_KEY = 'sbr_bon_master_cache_v1';
+    let lastMasterSyncTs = 0;
+    const HARGA_CACHE_TTL_MS = 30000;
+    const hargaAgenMeta = {};
+    const hargaAgenInFlight = {};
+
+    function escapeHtmlText(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function getLatestMasterSyncTs() {
+        try {
+            const raw = localStorage.getItem('sbr_master_sync');
+            if (!raw) return 0;
+            const parsed = JSON.parse(raw);
+            return Number(parsed?.ts || 0);
+        } catch (_) {
+            return 0;
+        }
+    }
+
+    function markHargaDirty(targetAgen = '') {
+        if (targetAgen) {
+            if (hargaAgenMeta[targetAgen]) hargaAgenMeta[targetAgen].dirty = true;
+            return;
+        }
+        Object.keys(hargaAgenMeta).forEach(k => {
+            hargaAgenMeta[k].dirty = true;
+        });
+    }
+
+    async function fetchAllRows(table, orderCol = 'id', filterFn = null, columns = '*') {
+        const out = [];
+        const step = 1000;
+        let from = 0;
+        while (true) {
+            let q = clientSupabase.from(table).select(columns);
+            if (typeof filterFn === 'function') q = filterFn(q);
+            if (orderCol) q = q.order(orderCol, { ascending: true });
+            if (orderCol !== 'id') q = q.order('id', { ascending: true });
+            q = q.range(from, from + step - 1);
+            const { data, error } = await q;
+            if (error) throw error;
+            if (!data || data.length === 0) break;
+            out.push(...data);
+            if (data.length < step) break;
+            from += step;
+        }
+        return out;
+    }
+
+    function saveHargaAgenToMasterCache(ag, freshMap) {
+        if (!ag || !freshMap) return;
+        try {
+            const raw = localStorage.getItem(MASTER_CACHE_KEY);
+            const cached = raw ? (JSON.parse(raw) || {}) : {};
+            if (!cached.hargaByAgen || typeof cached.hargaByAgen !== 'object') {
+                cached.hargaByAgen = {};
+            }
+            const cleanEntries = {};
+            for (const key in freshMap) {
+                if (key !== 'bon') cleanEntries[key] = freshMap[key];
+            }
+            cached.hargaByAgen[ag] = cleanEntries;
+            cached.savedAt = Date.now();
+            localStorage.setItem(MASTER_CACHE_KEY, JSON.stringify(cached));
+        } catch (_) {}
+    }
+
+    function ensureHargaAgenLoaded(ag, { force = false, maxAgeMs = HARGA_CACHE_TTL_MS } = {}) {
+        if (!ag) return Promise.resolve();
+        const meta = hargaAgenMeta[ag];
+        const syncTs = getLatestMasterSyncTs();
+        if (meta && syncTs > meta.loadedAt) {
+            meta.dirty = true;
+        }
+        if (!force && meta && !meta.dirty && (Date.now() - meta.loadedAt < maxAgeMs)) {
+            return Promise.resolve();
+        }
+        if (hargaAgenInFlight[ag]) {
+            return hargaAgenInFlight[ag];
+        }
+        const req = (async () => {
+            try {
+                const rows = await fetchAllRows(
+                    'harga',
+                    'nama_barang',
+                    q => q.eq('nama_agen', ag),
+                    'id,nama_barang,satuan,harga_jual'
+                );
+                const prevBon = database.harga[ag]?.bon ?? 0;
+                const fresh = { bon: prevBon };
+                rows.forEach(h => {
+                    fresh[`${h.nama_barang}_${h.satuan}`] = h.harga_jual;
+                });
+                database.harga[ag] = fresh;
+                const now = Date.now();
+                hargaAgenMeta[ag] = { loadedAt: now, dirty: false };
+                lastMasterSyncTs = Math.max(lastMasterSyncTs, syncTs, now);
+                saveHargaAgenToMasterCache(ag, fresh);
+            } catch (err) {
+                console.warn('Gagal refresh harga live agen:', err);
+            } finally {
+                delete hargaAgenInFlight[ag];
+            }
+        })();
+        hargaAgenInFlight[ag] = req;
+        return req;
+    }
+
+    async function refreshDaftarAgenLive() {
+        try {
+            const agen = await fetchAllRows('agen', 'nama_agen', null, 'nama_agen,saldo_bon,type_agen');
+            const selAgen = document.getElementById('pilihAgen');
+            if (!selAgen) return;
+            const prevAgen = selAgen.value;
+            const agenNormal = agen.filter(a => a.type_agen !== 'KHUSUS');
+            agenNormal.sort((a, b) => (a.nama_agen || '').localeCompare(b.nama_agen || ''));
+            const agenOpts = agenNormal.map(a => {
+                if (!database.harga[a.nama_agen]) database.harga[a.nama_agen] = {};
+                database.harga[a.nama_agen].bon = a.saldo_bon || 0;
+                return { label: a.nama_agen + (a.saldo_bon > 0 ? ' (!)' : ''), value: a.nama_agen };
+            });
+            populateSelectFast(selAgen, '-- AGEN --', agenOpts, prevAgen);
+            if (prevAgen && Array.from(selAgen.options).some(o => o.value === prevAgen)) {
+                selAgen.value = prevAgen;
+                updateWizardLaunchSummary();
+            }
+            lastMasterSyncTs = Math.max(lastMasterSyncTs, getLatestMasterSyncTs(), Date.now());
+        } catch (err) {
+            console.warn('Gagal refresh daftar agen live:', err);
+        }
+    }
 
     function populateSelectFast(selectEl, placeholderText, items, selectedValue) {
         const frag = document.createDocumentFragment();
@@ -2005,7 +2143,7 @@
         if (selectedValue) selectEl.value = selectedValue;
     }
 
-    function applyMasterDataToUI({ agen, harga, karyawan, mobil }, preserveSelection = false) {
+    function applyMasterDataToUI({ agen, harga, hargaByAgen, karyawan, mobil }, preserveSelection = false) {
         const selAgen = document.getElementById('pilihAgen');
         const d1 = document.getElementById('driver1');
         const d2 = document.getElementById('driver2');
@@ -2014,17 +2152,17 @@
         const prevAgen = preserveSelection ? selAgen.value : '';
         const prevD2 = preserveSelection ? d2.value : '';
         const prevMobil = preserveSelection ? selMobil.value : '';
+        const prevHarga = preserveSelection ? database.harga : {};
 
         database.harga = {};
 
-        if (Array.isArray(agen)) {
-            const agenNormal = agen.filter(a => a.type_agen !== 'KHUSUS');
-            agenNormal.sort((a, b) => a.nama_agen.localeCompare(b.nama_agen));
-            const agenOpts = agenNormal.map(a => {
-                database.harga[a.nama_agen] = { "bon": a.saldo_bon || 0 };
-                return { label: a.nama_agen + (a.saldo_bon > 0 ? ' (!)' : ''), value: a.nama_agen };
+        if (hargaByAgen && typeof hargaByAgen === 'object') {
+            Object.keys(hargaByAgen).forEach(agName => {
+                const map = hargaByAgen[agName];
+                if (map && typeof map === 'object') {
+                    database.harga[agName] = { ...map };
+                }
             });
-            populateSelectFast(selAgen, '-- AGEN --', agenOpts, prevAgen);
         }
 
         if (Array.isArray(harga)) {
@@ -2033,6 +2171,24 @@
                 if (!database.harga[h.nama_agen]) database.harga[h.nama_agen] = {};
                 database.harga[h.nama_agen][`${h.nama_barang}_${h.satuan}`] = h.harga_jual;
             }
+        }
+
+        if (preserveSelection && prevHarga && typeof prevHarga === 'object') {
+            Object.keys(prevHarga).forEach(agName => {
+                if (prevHarga[agName] && typeof prevHarga[agName] === 'object') {
+                    database.harga[agName] = { ...(database.harga[agName] || {}), ...prevHarga[agName] };
+                }
+            });
+        }
+
+        if (Array.isArray(agen)) {
+            const agenNormal = agen.filter(a => a.type_agen !== 'KHUSUS');
+            agenNormal.sort((a, b) => a.nama_agen.localeCompare(b.nama_agen));
+            const agenOpts = agenNormal.map(a => {
+                database.harga[a.nama_agen] = { ...(database.harga[a.nama_agen] || {}), "bon": a.saldo_bon || 0 };
+                return { label: a.nama_agen + (a.saldo_bon > 0 ? ' (!)' : ''), value: a.nama_agen };
+            });
+            populateSelectFast(selAgen, '-- AGEN --', agenOpts, prevAgen);
         }
 
         const driverList = Array.isArray(karyawan) ? karyawan : [];
@@ -2073,11 +2229,15 @@
 
     async function init() {
         let hydratedFromCache = false;
+        let existingHargaByAgen = {};
         try {
             const rawCache = localStorage.getItem(MASTER_CACHE_KEY);
             if (rawCache) {
                 const cached = JSON.parse(rawCache);
-                if (cached && Array.isArray(cached.agen) && Array.isArray(cached.harga)) {
+                if (cached && cached.hargaByAgen && typeof cached.hargaByAgen === 'object') {
+                    existingHargaByAgen = cached.hargaByAgen;
+                }
+                if (cached && Array.isArray(cached.agen)) {
                     applyMasterDataToUI(cached, false);
                     resetForm();
                     updateWizardLaunchSummary();
@@ -2093,28 +2253,26 @@
         }
 
         try {
-            const [resAgen, resHarga, resKaryawan, resMobil] = await Promise.all([
-                clientSupabase.from('agen').select('nama_agen,saldo_bon,type_agen'),
-                clientSupabase.from('harga').select('nama_agen,nama_barang,satuan,harga_jual'),
+            const [agenList, resKaryawan, resMobil] = await Promise.all([
+                fetchAllRows('agen', 'nama_agen', null, 'nama_agen,saldo_bon,type_agen'),
                 clientSupabase.from('karyawan').select('nama_karyawan').eq('aktif', true).eq('bagian', 'Driver'),
                 clientSupabase.from('kendaraan').select('plat_nomor')
             ]);
 
-            if (resAgen.error) throw new Error("Gagal muat AGEN: " + resAgen.error.message);
-            if (resHarga.error) throw new Error("Gagal muat HARGA: " + resHarga.error.message);
             if (resKaryawan.error) throw new Error("Gagal muat DRIVER: " + resKaryawan.error.message);
             if (resMobil.error) throw new Error("Gagal muat MOBIL: " + resMobil.error.message);
 
             const freshMaster = {
                 savedAt: Date.now(),
-                agen: resAgen.data || [],
-                harga: resHarga.data || [],
+                agen: agenList || [],
+                hargaByAgen: existingHargaByAgen,
                 karyawan: resKaryawan.data || [],
                 mobil: resMobil.data || []
             };
 
             applyMasterDataToUI(freshMaster, hydratedFromCache);
             try { localStorage.setItem(MASTER_CACHE_KEY, JSON.stringify(freshMaster)); } catch (_) {}
+            lastMasterSyncTs = Math.max(Date.now(), getLatestMasterSyncTs());
 
             if (!hydratedFromCache) {
                 resetForm();
@@ -2173,9 +2331,50 @@
         }, 450);
     }
 
+    function handleMasterSyncMessage(payload) {
+        const kind = payload?.kind || '';
+        if (kind === 'agen') {
+            refreshDaftarAgenLive();
+        }
+        markHargaDirty(payload?.agen || '');
+        const ag = document.getElementById('pilihAgen')?.value || '';
+        if (document.visibilityState === 'visible' && ag && (kind === 'harga' || kind === 'barang' || kind === 'agen' || !kind)) {
+            ensureHargaAgenLoaded(ag, { force: true });
+        }
+    }
+
+    try {
+        if (typeof BroadcastChannel !== 'undefined') {
+            const syncCh = new BroadcastChannel('sbr_master_sync');
+            syncCh.onmessage = (e) => handleMasterSyncMessage(e.data);
+        }
+    } catch (_) {}
+
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'sbr_master_sync' && e.newValue) {
+            try {
+                handleMasterSyncMessage(JSON.parse(e.newValue));
+            } catch (_) {
+                handleMasterSyncMessage({});
+            }
+        }
+    });
+
     window.addEventListener('pagehide', tulisDrafBonSekarang);
     document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') tulisDrafBonSekarang();
+        if (document.visibilityState === 'hidden') {
+            tulisDrafBonSekarang();
+        } else if (document.visibilityState === 'visible') {
+            const syncTs = getLatestMasterSyncTs();
+            if (syncTs > lastMasterSyncTs) {
+                let syncData = {};
+                try {
+                    const raw = localStorage.getItem('sbr_master_sync');
+                    if (raw) syncData = JSON.parse(raw);
+                } catch (_) {}
+                handleMasterSyncMessage(syncData);
+            }
+        }
     });
 
     function cekDrafBonTersimpan() {
@@ -2349,14 +2548,17 @@
             notif.style.display = "none";
         }
         hitungTotal();
+        if (ag) ensureHargaAgenLoaded(ag, { force: true });
     }
 
-    function openModal(mode) { 
+    async function openModal(mode) { 
         const ag = document.getElementById('pilihAgen').value;
         if(!ag) return alert("Pilih Agen terlebih dahulu!");
         currentMode = mode; 
         document.getElementById('modalTitle').innerText = "Daftar Barang " + mode;
         
+        await ensureHargaAgenLoaded(ag);
+
         const daftarHargaAgen = database.harga[ag] || {};
         listBarangTersediaGlobal = [];
         for (let key in daftarHargaAgen) {
@@ -2366,9 +2568,9 @@
                 if (!listBarangTersediaGlobal.includes(namaB)) listBarangTersediaGlobal.push(namaB);
             }
         }
-        listBarangTersediaGlobal.sort();
+        listBarangTersediaGlobal.sort((a, b) => a.localeCompare(b, 'id'));
         cachedModalBarangOptionsHtml = '<option value="">-- Pilih Barang --</option>'
-            + listBarangTersediaGlobal.map(b => `<option value="${b}">${b}</option>`).join('');
+            + listBarangTersediaGlobal.map(b => `<option value="${escapeHtmlText(b)}">${escapeHtmlText(b)}</option>`).join('');
 
         const tbody = document.getElementById('listModalBarang');
         tbody.innerHTML = '';
@@ -3388,7 +3590,7 @@
         return foundKey || namaAgenJob;
     }
 
-    function terapkanDataJobKeFormBon(job, options = { forceItems: false }) {
+    async function terapkanDataJobKeFormBon(job, options = { forceItems: false }) {
         if (!job) return;
 
         // 1. Tanggal Nota
@@ -3428,7 +3630,8 @@
         const details = job.jadwal_kirim_detail || [];
         if ((options.forceItems || itemsKirim.length === 0) && details.length > 0) {
             const agenKey = selAgen.value || namaAgenCocok;
-            const hargaAgen = database.harga[agenKey] || database.harga[namaAgenJob] || {};
+            if (agenKey) await ensureHargaAgenLoaded(agenKey, { force: true });
+            const hargaAgen = database.harga[agenKey] || database.harga[job.nama_agen] || {};
             const hasilItem = [];
 
             details.forEach(det => {
@@ -3498,7 +3701,7 @@
                     ? ongoing.find(j => String(j.id_jadwal) === requestedJobId)
                     : null) || ongoing.find(j => j.status_kirim === 'DALAM_PERJALANAN') || ongoing[0];
                 if (targetOngoing && !appliedAutoJobIds.has(targetOngoing.id_jadwal)) {
-                    terapkanDataJobKeFormBon(targetOngoing, { forceItems: false });
+                    await terapkanDataJobKeFormBon(targetOngoing, { forceItems: false });
                 }
             }
 
@@ -3508,7 +3711,7 @@
             if (waiting) {
                 // Pre-fill data kiriman ke form bon sejak awal agar langsung siap & bebas diedit driver
                 if (!appliedAutoJobIds.has(waiting.id_jadwal) && itemsKirim.length === 0) {
-                    terapkanDataJobKeFormBon(waiting, { forceItems: false });
+                    await terapkanDataJobKeFormBon(waiting, { forceItems: false });
                 }
                 tampilkanPopupJob(waiting);
             }
@@ -3530,7 +3733,7 @@
                             .eq('id_jadwal', row.id_jadwal)
                             .single();
                         if (fullJob) {
-                            terapkanDataJobKeFormBon(fullJob, { forceItems: itemsKirim.length === 0 });
+                            await terapkanDataJobKeFormBon(fullJob, { forceItems: itemsKirim.length === 0 });
                             bunyiNotifOrder();
                             tampilkanPopupJob(fullJob);
                         }
@@ -3575,7 +3778,7 @@
             }
 
             // 2. Isi otomatis Header Nota (Tanggal, Agen, Driver 2, Mobil) & tabel DIKIRIM
-            terapkanDataJobKeFormBon(job, { forceItems: true });
+            await terapkanDataJobKeFormBon(job, { forceItems: true });
             document.getElementById('modalJobMasuk').style.display = 'none';
 
             // 3. Jalankan Live GPS Tracking & Banner
